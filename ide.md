@@ -1,0 +1,9 @@
+aku mau bikin aplikasi untuk mungkin knowledge base atau apa. intinya untuk aku braiunstorming, konsepnya tanya jawab. bentukannya mmungkin kayak chat. tapi itu aku sendiri. jadi kita bisa mode bertanya atau nge jawab. jadi misal kita punya pertanyaan, kita modennya tanya. terus nanti kalau kepikiran jawabannya, kita jawab. dan kita bisa ngumpulin pertanyaannya dulu baru nanti di jawab satu satu, dan satu pertanyaan bisa lebih dari satu bubble jawaban.
+
+nah namaa aplikasinya tuh "SiniNgobrol" aku terinsipirasi dari metodennya socrates untuk mencari pengetahuan dengan cara bertanya. jadi yang kita kumpulin tuh bukan jawaban, tapi pertanyaan dulu. nanti jawabannya kita cari satu satu. jadi bisa jadi konsepnya itu kayak mungkin chatgpt, tapi yang tanya kita dan yang jawab juga kita. mungkin di jawaban itu kita bisa kasih link referesmnisi jawabannya giamna. tapi interfacennya mungkin kayak WA, yang chat gitu. tapi bisa lebih advance lagi karena kita bisa nge track pertanyaan mana yang belum kejawabm
+
+untuk stylennya aku pininya retro kayk windows sebelum windows xp. 
+untuk tecstack nya itu aku ya mungkin html biasa ya. ini mau ku jadikan fullstack  make honojs supaya nanti bisa ditaro di cloiuflare ituk mode chatnnya konsepnya API aja biar bisa lebih smooth. terus juga untuk idennya itu natni bisa di expoirt sebagai txt atau copy aja yang bisa kita lagsung masukan ke AI untuk direapikan idennya. terus nanti idennya itu bisa ada ide final yang bentuknya kayka text markdown yang lebih kompehensifg yang isinya mungkin isi dari chat, tapi itu kita sendiri yang buat. 
+
+
+oh iya ini bisa login yak
