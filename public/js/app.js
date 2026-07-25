@@ -128,26 +128,37 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Load initial discussions
   await sidebarManager.loadDiscussions();
 
-  // Menu / Toolbar Logout button
+  // Menu / Toolbar Logout button & Alt+Q Shortcut
   const logoutBtnEl = document.getElementById('btn-logout');
-  if (logoutBtnEl) {
-    logoutBtnEl.addEventListener('click', async (e) => {
-      e.preventDefault();
-      const confirmed = await showConfirm(
-        'Apakah Anda yakin ingin keluar dari aplikasi <b>SiniNgobrol</b>?',
-        'SiniNgobrol - Konfirmasi Keluar',
-        'icon-logout'
-      );
-      if (confirmed) {
-        try {
-          await api.logout();
-        } catch (err) {
-          console.error('Logout error:', err);
-        }
-        window.location.href = '/login.html';
+  const triggerLogout = async () => {
+    const confirmed = await showConfirm(
+      'Apakah Anda yakin ingin <b>Logout / Keluar dari Akun</b> SiniNgobrol?',
+      'SiniNgobrol - Konfirmasi Logout Akun',
+      'icon-logout'
+    );
+    if (confirmed) {
+      try {
+        await api.logout();
+      } catch (err) {
+        console.error('Logout error:', err);
       }
+      window.location.href = '/login.html';
+    }
+  };
+
+  if (logoutBtnEl) {
+    logoutBtnEl.addEventListener('click', (e) => {
+      e.preventDefault();
+      triggerLogout();
     });
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.altKey && (e.key === 'q' || e.key === 'Q')) {
+      e.preventDefault();
+      triggerLogout();
+    }
+  });
 
   // Help / About menu
   const helpBtnEl = document.getElementById('btn-help');

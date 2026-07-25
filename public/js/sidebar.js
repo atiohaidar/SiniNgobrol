@@ -12,6 +12,8 @@ export class SidebarManager {
     this.toolbarNewBtnEl = document.getElementById('btn-new-discussion');
     this.sidebarNewBtnEl = document.getElementById('btn-sidebar-new');
     this.sidebarDeleteBtnEl = document.getElementById('btn-sidebar-delete');
+    this.toggleBtnEl = document.getElementById('btn-toggle-sidebar');
+    this.sidebarEl = document.querySelector('.sidebar');
 
     // Modal elements for New Discussion
     this.modalEl = document.getElementById('modal-new-discussion');
@@ -27,6 +29,12 @@ export class SidebarManager {
 
     if (this.toolbarNewBtnEl) this.toolbarNewBtnEl.addEventListener('click', openModal);
     if (this.sidebarNewBtnEl) this.sidebarNewBtnEl.addEventListener('click', openModal);
+
+    if (this.toggleBtnEl && this.sidebarEl) {
+      this.toggleBtnEl.addEventListener('click', () => {
+        this.sidebarEl.classList.toggle('mobile-open');
+      });
+    }
 
     if (this.sidebarDeleteBtnEl) {
       this.sidebarDeleteBtnEl.addEventListener('click', () => this.handleDeleteDiscussion());
@@ -45,6 +53,19 @@ export class SidebarManager {
 
     if (this.modalConfirmBtnEl) {
       this.modalConfirmBtnEl.addEventListener('click', () => this.submitNewDiscussionModal());
+    }
+
+    if (this.containerEl) {
+      this.containerEl.addEventListener('click', (e) => {
+        const item = e.target.closest('.discussion-item');
+        if (item) {
+          const id = item.getAttribute('data-id');
+          if (id) {
+            this.selectDiscussion(id);
+            if (this.sidebarEl) this.sidebarEl.classList.remove('mobile-open');
+          }
+        }
+      });
     }
 
     if (this.inputTitleEl) {
@@ -173,7 +194,7 @@ export class SidebarManager {
 
     if (listToRender.length === 0) {
       this.containerEl.innerHTML = `
-        <div style="padding: 12px; text-align: center; color: #808080; font-size: 10px;">
+        <div style="padding: 12px; text-align: center; color: #808080; font-size: 11px;">
           Tidak ada diskusi cocok dengan "${escapeHtml(this.searchQuery)}"
         </div>
       `;
@@ -212,14 +233,6 @@ export class SidebarManager {
         `;
       })
       .join('');
-
-    // Attach click handlers
-    this.containerEl.querySelectorAll('.discussion-item').forEach((item) => {
-      item.addEventListener('click', () => {
-        const id = item.getAttribute('data-id');
-        if (id) this.selectDiscussion(id);
-      });
-    });
   }
 }
 

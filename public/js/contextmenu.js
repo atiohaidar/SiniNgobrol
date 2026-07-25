@@ -151,6 +151,15 @@ export class ContextMenuManager {
           if (btnHelp) btnHelp.click();
         },
       });
+
+      menuItems.push({
+        label: 'Logout Akun',
+        icon: 'icon-logout',
+        action: () => {
+          const btnLogout = document.getElementById('btn-logout');
+          if (btnLogout) btnLogout.click();
+        },
+      });
     }
 
     if (menuItems.length > 0) {

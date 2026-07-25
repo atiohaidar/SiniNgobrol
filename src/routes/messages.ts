@@ -99,7 +99,7 @@ messages.post('/:id/messages', async (c) => {
     }
   }
 
-  return c.json(message, 210);
+  return c.json(message, 201);
 });
 
 messages.delete('/:id/messages/:msgId', async (c) => {

@@ -35,15 +35,12 @@ export async function getDiscussionsWithStats(
     SELECT 
       d.id, d.user_id, d.title, d.created_at, d.updated_at,
       COUNT(DISTINCT CASE WHEN m.type = 'question' THEN m.id END) as total_questions,
-      COUNT(DISTINCT CASE 
-        WHEN m.type = 'question' 
-             AND NOT EXISTS (
-               SELECT 1 FROM messages ans WHERE ans.reply_to_id = m.id AND ans.type = 'answer'
-             ) 
-        THEN m.id 
-      END) as unanswered_questions
+      COUNT(DISTINCT CASE WHEN m.type = 'question' AND ans.reply_to_id IS NULL THEN m.id END) as unanswered_questions
     FROM discussions d
     LEFT JOIN messages m ON d.id = m.discussion_id
+    LEFT JOIN (
+      SELECT DISTINCT reply_to_id FROM messages WHERE type = 'answer' AND reply_to_id IS NOT NULL
+    ) ans ON m.id = ans.reply_to_id
     WHERE d.user_id = ?
     GROUP BY d.id
     ORDER BY d.updated_at DESC

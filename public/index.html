@@ -5,6 +5,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SiniNgobrol - Brainstorming Tool</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/win98.css">
   <link rel="stylesheet" href="/css/app.css">
 </head>
@@ -100,11 +103,11 @@
       <path d="M8 1l7 14H1z" fill="#FFCC00" />
       <path d="M8 1l7 14H1z" fill="none" stroke="#000000" stroke-width="1" />
       <path d="M7 5h2v5H7zM7 11h2v2H7z" fill="#000000" />
-    <!-- Search Icon -->
-    <symbol id="icon-search" viewBox="0 0 16 16">
-      <circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#000080" stroke-width="2" />
-      <path d="M10 10l4.5 4.5" stroke="#000080" stroke-width="2" stroke-linecap="square" />
-    </symbol>
+      <!-- Search Icon -->
+      <symbol id="icon-search" viewBox="0 0 16 16">
+        <circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#000080" stroke-width="2" />
+        <path d="M10 10l4.5 4.5" stroke="#000080" stroke-width="2" stroke-linecap="square" />
+      </symbol>
   </svg>
 
   <!-- Main Win98 Window Shell -->
@@ -113,25 +116,29 @@
     <!-- Title Bar -->
     <div class="win98-titlebar">
       <div class="win98-titlebar-text">
-        <span style="background:#C0C0C0; color:#000080; padding:0 3px; font-weight:bold; font-size:9px;">SN</span>
+        <span style="background:#C0C0C0; color:#000080; padding:0 3px; font-weight:bold; font-size:11px;">SN</span>
         <span>SiniNgobrol - Brainstorming Tool</span>
       </div>
       <div class="win98-titlebar-controls">
-        <button class="win98-btn-titlebar" id="btn-logout" title="Keluar dari Aplikasi"
-          style="width: auto; padding: 0 6px; font-size: 10px; cursor: pointer; display: flex; align-items: center; gap: 4px;">
-          <svg class="win98-icon">
+        <button class="win98-btn-titlebar" id="btn-logout" title="Logout Akun (Alt+Q)" style="cursor: pointer;">
+          <svg class="win98-icon" style="width: 11px; height: 11px;">
             <use href="#icon-logout" />
-          </svg> Keluar
+          </svg>
         </button>
       </div>
     </div>
 
     <!-- Toolbar -->
     <div class="win98-toolbar">
+      <button class="win98-btn mobile-only-btn" id="btn-toggle-sidebar" title="Toggle List Diskusi">
+        <svg class="win98-icon">
+          <use href="#icon-folder" />
+        </svg> List
+      </button>
       <button class="win98-btn" id="btn-new-discussion">
         <svg class="win98-icon">
           <use href="#icon-new-doc" />
-        </svg> + Diskusi Baru
+        </svg> Diskusi Baru
       </button>
       <button class="win98-btn" id="btn-export">
         <svg class="win98-icon">
@@ -157,9 +164,12 @@
       <aside class="sidebar">
         <div class="sidebar-header">Daftar Diskusi</div>
         <div style="padding: 2px 0; position: relative; display: flex; align-items: center;">
-          <svg class="win98-icon" style="position: absolute; left: 5px; width: 12px; height: 12px; pointer-events: none;"><use href="#icon-search"/></svg>
+          <svg class="win98-icon"
+            style="position: absolute; left: 5px; width: 12px; height: 12px; pointer-events: none;">
+            <use href="#icon-search" />
+          </svg>
           <input type="text" id="sidebar-search-input" class="win98-input" placeholder="Cari diskusi..."
-            style="width: 100%; font-size: 10px; padding: 3px 6px 3px 20px;">
+            style="width: 100%; font-size: 11px; padding: 3px 6px 3px 20px;">
         </div>
         <div class="discussion-list-container win98-sunken" id="discussion-list">
           <!-- Loaded dynamically by sidebar.js -->
@@ -186,7 +196,7 @@
           <div class="discussion-title-display win98-sunken" id="discussion-header-title">
             Pilih diskusi di samping
           </div>
-          <span style="font-size: 9px; color: #666;" id="discussion-header-date"></span>
+          <span style="font-size: 11px; color: #666;" id="discussion-header-date"></span>
         </div>
 
         <!-- Filter Bar -->
@@ -203,7 +213,7 @@
               <input type="radio" name="chat-filter" id="filter-unanswered" value="unanswered"> Belum Dijawab
             </label>
           </div>
-          <span style="font-size: 9px; color: #666;" id="filter-stats-text">-</span>
+          <span style="font-size: 11px; color: #666;" id="filter-stats-text">-</span>
         </div>
 
         <!-- Chat Container -->
@@ -226,11 +236,11 @@
               style="display: flex; flex-direction: column; justify-content: center; gap: 4px;">
               <label class="win98-radio-label" title="Shortcut: Alt+T">
                 <input type="radio" name="input-mode" id="mode-tanya" value="tanya"> Tanya <span
-                  style="font-size: 8px; color: #666;">(Alt+T)</span>
+                  style="font-size: 11px; color: #666;">(Alt+T)</span>
               </label>
               <label class="win98-radio-label" title="Shortcut: Alt+J">
                 <input type="radio" name="input-mode" id="mode-jawab" value="jawab" checked> Jawab <span
-                  style="font-size: 8px; color: #666;">(Alt+J)</span>
+                  style="font-size: 11px; color: #666;">(Alt+J)</span>
               </label>
             </div>
 
@@ -240,7 +250,7 @@
 
             <!-- Send Button -->
             <button class="win98-btn default" id="btn-send">Kirim<br><span
-                style="font-size: 8px; font-weight: normal;">(Enter)</span></button>
+                style="font-size: 11px; font-weight: normal;">(Enter)</span></button>
           </div>
 
 

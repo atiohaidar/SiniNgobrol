@@ -1,4 +1,4 @@
-// Password hashing using standard Web Crypto API (PBKDF2)
+/// Password hashing using standard Web Crypto API (PBKDF2)
 
 export function generateSalt(): string {
   const array = new Uint8Array(16);

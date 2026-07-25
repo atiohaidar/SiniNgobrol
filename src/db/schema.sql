@@ -54,3 +54,6 @@ CREATE INDEX IF NOT EXISTS idx_messages_discussion ON messages(discussion_id);
 CREATE INDEX IF NOT EXISTS idx_messages_reply ON messages(reply_to_id);
 CREATE INDEX IF NOT EXISTS idx_references_message ON message_references(message_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+CREATE INDEX IF NOT EXISTS idx_messages_discussion_created ON messages(discussion_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_messages_reply_type ON messages(reply_to_id, type);
+

@@ -25,7 +25,7 @@ references.post('/messages/:msgId/references', async (c) => {
   }
 
   const newRef = await addMessageReference(c.env.DB, msgId, finalUrl, title);
-  return c.json(newRef, 210);
+  return c.json(newRef, 201);
 });
 
 references.delete('/references/:refId', async (c) => {

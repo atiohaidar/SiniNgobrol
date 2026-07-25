@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { Bindings, AppVariables } from '../types';
 import { getUserByUsername, createUser } from '../db/queries';
 import { generateSalt, hashPassword, verifyPassword } from '../utils/crypto';
-import { createSession, destroySession, getSession } from '../utils/session';
+import { createSession, destroySession, getSession, purgeExpiredSessions } from '../utils/session';
 
 const auth = new Hono<{ Bindings: Bindings; Variables: AppVariables }>();
 
@@ -59,6 +59,7 @@ auth.post('/login', async (c) => {
   }
 
   const session = await createSession(c, user.id);
+  purgeExpiredSessions(c.env.DB).catch(() => {});
 
   return c.json({
     user: { id: user.id, username: user.username, created_at: user.created_at },
@@ -67,6 +68,7 @@ auth.post('/login', async (c) => {
 
 auth.post('/logout', async (c) => {
   await destroySession(c);
+  purgeExpiredSessions(c.env.DB).catch(() => {});
   return c.json({ success: true });
 });
 

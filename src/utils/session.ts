@@ -6,8 +6,8 @@ import { generateId } from './crypto';
 const COOKIE_NAME = 'siningobrol_session';
 const SESSION_DURATION_DAYS = 30;
 
-export async function createSession(
-  c: Context<{ Bindings: Bindings }>,
+export async function createSession<E extends { Bindings: Bindings }>(
+  c: Context<E>,
   userId: string
 ): Promise<Session> {
   const sessionId = generateId();
@@ -19,10 +19,12 @@ export async function createSession(
     'INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)'
   ).bind(sessionId, userId, expiresAtIso).run();
 
+  const isHttps = c.req.url ? c.req.url.startsWith('https://') : false;
+
   setCookie(c, COOKIE_NAME, sessionId, {
     path: '/',
     httpOnly: true,
-    secure: false, // Local dev friendly
+    secure: isHttps,
     sameSite: 'Lax',
     maxAge: SESSION_DURATION_DAYS * 24 * 60 * 60,
   });
@@ -35,8 +37,8 @@ export async function createSession(
   };
 }
 
-export async function getSession(
-  c: Context<{ Bindings: Bindings }>
+export async function getSession<E extends { Bindings: Bindings }>(
+  c: Context<E>
 ): Promise<{ user: User; session: Session } | null> {
   const sessionId = getCookie(c, COOKIE_NAME);
   if (!sessionId) return null;
@@ -66,12 +68,17 @@ export async function getSession(
   };
 }
 
-export async function destroySession(
-  c: Context<{ Bindings: Bindings }>
+export async function destroySession<E extends { Bindings: Bindings }>(
+  c: Context<E>
 ): Promise<void> {
   const sessionId = getCookie(c, COOKIE_NAME);
   if (sessionId) {
     await c.env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(sessionId).run();
   }
   deleteCookie(c, COOKIE_NAME, { path: '/' });
+}
+
+export async function purgeExpiredSessions(db: D1Database): Promise<number> {
+  const result = await db.prepare("DELETE FROM sessions WHERE expires_at < datetime('now')").run();
+  return result.meta?.changes || 0;
 }

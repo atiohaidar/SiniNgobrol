@@ -108,6 +108,19 @@ export class ChatManager {
     }
 
     if (this.inputMessageEl) {
+      const adjustHeight = () => {
+        this.inputMessageEl.style.minHeight = '0px';
+        this.inputMessageEl.style.height = '0px';
+        const contentHeight = this.inputMessageEl.scrollHeight;
+        const newHeight = Math.min(Math.max(contentHeight + 4, 48), 260);
+        this.inputMessageEl.style.minHeight = '';
+        this.inputMessageEl.style.height = `${newHeight}px`;
+      };
+
+      ['input', 'keydown', 'keyup', 'change', 'paste'].forEach((evt) => {
+        this.inputMessageEl.addEventListener(evt, adjustHeight);
+      });
+
       this.inputMessageEl.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
           e.preventDefault();
@@ -152,6 +165,70 @@ export class ChatManager {
     const closeAlert = () => this.closeAlert();
     if (this.btnAlertOkEl) this.btnAlertOkEl.addEventListener('click', closeAlert);
     if (this.btnAlertTopCloseEl) this.btnAlertTopCloseEl.addEventListener('click', closeAlert);
+
+    // Event Delegation on chat container for performance
+    if (this.chatContainerEl) {
+      this.chatContainerEl.addEventListener('click', async (e) => {
+        // Delete message button
+        const deleteBtn = e.target.closest('[data-action="delete-msg"]');
+        if (deleteBtn) {
+          e.stopPropagation();
+          const msgId = deleteBtn.getAttribute('data-msg-id');
+          if (msgId) this.deleteMessage(msgId);
+          return;
+        }
+
+        // Toggle references
+        const toggleRefBtn = e.target.closest('[data-action="toggle-refs"]');
+        if (toggleRefBtn) {
+          e.stopPropagation();
+          const msgId = toggleRefBtn.getAttribute('data-msg-id');
+          const refListEl = document.getElementById(`ref-list-${msgId}`);
+          if (refListEl) {
+            refListEl.style.display = refListEl.style.display === 'none' ? 'block' : 'none';
+          }
+          return;
+        }
+
+        // Add reference
+        const addRefBtn = e.target.closest('[data-action="add-ref"]');
+        if (addRefBtn) {
+          e.stopPropagation();
+          const msgId = addRefBtn.getAttribute('data-msg-id');
+          this.openRefModal(msgId);
+          return;
+        }
+
+        // Delete reference
+        const deleteRefSpan = e.target.closest('[data-action="delete-ref"]');
+        if (deleteRefSpan) {
+          e.stopPropagation();
+          const refId = deleteRefSpan.getAttribute('data-ref-id');
+          const confirmDelete = window.showConfirm
+            ? await window.showConfirm('Apakah Anda yakin ingin menghapus referensi link ini?', 'SiniNgobrol - Hapus Referensi', 'icon-trash')
+            : confirm('Hapus referensi ini?');
+          if (!confirmDelete) return;
+
+          try {
+            await api.deleteReference(refId);
+            await this.loadMessages();
+          } catch (err) {
+            this.showAlert('Gagal menghapus referensi: ' + err.message);
+          }
+          return;
+        }
+
+        // Question bubble click -> set reply target
+        const questionEl = e.target.closest('.msg-question');
+        if (questionEl) {
+          const msgId = questionEl.getAttribute('data-msg-id');
+          const questionMsg = this.messages.find((m) => m.id === msgId);
+          if (questionMsg) {
+            this.setReplyTarget(questionMsg);
+          }
+        }
+      });
+    }
   }
 
   showAlert(msg) {
@@ -270,6 +347,7 @@ export class ChatManager {
       this.sendBtnEl.disabled = true;
       await api.sendMessage(this.currentDiscussion.id, payload);
       this.inputMessageEl.value = '';
+      this.inputMessageEl.style.height = '48px';
       this.clearReplyTarget();
       await this.loadMessages();
     } catch (err) {
@@ -415,16 +493,34 @@ export class ChatManager {
       return;
     }
 
+    let lastDateKey = '';
+
     this.chatContainerEl.innerHTML = this.messages
       .map((msg) => {
-        const timeStr = new Date(msg.created_at).toLocaleTimeString('id-ID', {
+        const msgDate = new Date(msg.created_at);
+        const dateKey = msgDate.toDateString();
+        let dateDividerHtml = '';
+
+        if (dateKey !== lastDateKey) {
+          lastDateKey = dateKey;
+          const label = formatDateDivider(msgDate);
+          dateDividerHtml = `
+            <div class="chat-date-divider">
+              <span>${label}</span>
+            </div>
+          `;
+        }
+
+        const timeStr = msgDate.toLocaleTimeString('id-ID', {
           hour: '2-digit',
           minute: '2-digit',
         });
 
+        let bubbleHtml = '';
+
         if (msg.type === 'question') {
           const isUnanswered = !msg.answers_count || msg.answers_count === 0;
-          return `
+          bubbleHtml = `
             <div class="msg-bubble msg-question ${isUnanswered ? 'unanswered' : ''}" data-msg-id="${msg.id}">
               <div class="msg-header-tag" style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
                 <div style="display: flex; align-items: center; gap: 4px;">
@@ -437,19 +533,17 @@ export class ChatManager {
                 </button>
               </div>
               <div class="msg-content">${escapeHtml(msg.content)}</div>
-              <div style="font-size: 8px; color: #000080; margin-top: 2px; display: flex; align-items: center; gap: 3px;">
+              <div style="font-size: 11px; color: #000080; margin-top: 2px; display: flex; align-items: center; gap: 3px;">
                 <svg class="win98-icon" style="width: 12px; height: 12px;"><use href="#icon-new-doc"/></svg> Klik untuk jawab / reply
               </div>
               <div class="msg-time">${timeStr}</div>
             </div>
           `;
-        }
-
-        if (msg.type === 'answer') {
+        } else if (msg.type === 'answer') {
           const hasRefs = msg.references && msg.references.length > 0;
           const refCount = hasRefs ? msg.references.length : 0;
 
-          return `
+          bubbleHtml = `
             <div class="msg-bubble msg-answer" data-msg-id="${msg.id}">
               ${
                 msg.reply_to_content
@@ -487,7 +581,7 @@ export class ChatManager {
                       `
                           )
                           .join('')
-                      : '<div style="font-size: 9px; color:#808080;">Belum ada referensi link.</div>'
+                      : '<div style="font-size: 11px; color:#808080;">Belum ada referensi link.</div>'
                   }
                   <button class="ref-add-btn" data-action="add-ref" data-msg-id="${msg.id}">
                     + Tambah Referensi Link
@@ -498,88 +592,28 @@ export class ChatManager {
               <div class="msg-time">${timeStr}</div>
             </div>
           `;
+        } else {
+          // Idea bubble
+          bubbleHtml = `
+            <div class="msg-bubble msg-idea" data-msg-id="${msg.id}">
+              <div class="msg-header-tag" style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                <div style="display: flex; align-items: center; gap: 4px;">
+                  <svg class="win98-icon"><use href="#icon-bulb"/></svg>
+                  <span>IDE / CATATAN</span>
+                </div>
+                <button class="msg-delete-btn" data-action="delete-msg" data-msg-id="${msg.id}" title="Hapus Pesan">
+                  <svg class="win98-icon" style="width: 12px; height: 12px;"><use href="#icon-trash"/></svg>
+                </button>
+              </div>
+              <div class="msg-content">${escapeHtml(msg.content)}</div>
+              <div class="msg-time">${timeStr}</div>
+            </div>
+          `;
         }
 
-        // Idea bubble
-        return `
-          <div class="msg-bubble msg-idea" data-msg-id="${msg.id}">
-            <div class="msg-header-tag" style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
-              <div style="display: flex; align-items: center; gap: 4px;">
-                <svg class="win98-icon"><use href="#icon-bulb"/></svg>
-                <span>IDE / CATATAN</span>
-              </div>
-              <button class="msg-delete-btn" data-action="delete-msg" data-msg-id="${msg.id}" title="Hapus Pesan">
-                <svg class="win98-icon" style="width: 12px; height: 12px;"><use href="#icon-trash"/></svg>
-              </button>
-            </div>
-            <div class="msg-content">${escapeHtml(msg.content)}</div>
-            <div class="msg-time">${timeStr}</div>
-          </div>
-        `;
+        return dateDividerHtml + bubbleHtml;
       })
       .join('');
-
-    // Attach event listeners
-    this.chatContainerEl.querySelectorAll('.msg-question').forEach((el) => {
-      el.addEventListener('click', (e) => {
-        // Prevent reply target trigger if clicking delete button
-        if (e.target.closest('[data-action="delete-msg"]')) return;
-        const msgId = el.getAttribute('data-msg-id');
-        const questionMsg = this.messages.find((m) => m.id === msgId);
-        if (questionMsg) {
-          this.setReplyTarget(questionMsg);
-        }
-      });
-    });
-
-    // Message delete buttons
-    this.chatContainerEl.querySelectorAll('[data-action="delete-msg"]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const msgId = btn.getAttribute('data-msg-id');
-        if (msgId) {
-          this.deleteMessage(msgId);
-        }
-      });
-    });
-
-    // Reference actions (toggle refs & add ref)
-    this.chatContainerEl.querySelectorAll('[data-action="toggle-refs"]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const msgId = btn.getAttribute('data-msg-id');
-        const refListEl = document.getElementById(`ref-list-${msgId}`);
-        if (refListEl) {
-          refListEl.style.display = refListEl.style.display === 'none' ? 'block' : 'none';
-        }
-      });
-    });
-
-    this.chatContainerEl.querySelectorAll('[data-action="add-ref"]').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const msgId = btn.getAttribute('data-msg-id');
-        this.openRefModal(msgId);
-      });
-    });
-
-    this.chatContainerEl.querySelectorAll('[data-action="delete-ref"]').forEach((span) => {
-      span.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const refId = span.getAttribute('data-ref-id');
-        const confirmDelete = window.showConfirm
-          ? await window.showConfirm('Apakah Anda yakin ingin menghapus referensi link ini?', 'SiniNgobrol - Hapus Referensi', 'icon-trash')
-          : confirm('Hapus referensi ini?');
-        if (!confirmDelete) return;
-
-        try {
-          await api.deleteReference(refId);
-          await this.loadMessages();
-        } catch (err) {
-          this.showAlert('Gagal menghapus referensi: ' + err.message);
-        }
-      });
-    });
 
     // Auto-scroll to bottom of chat
     this.chatContainerEl.scrollTop = this.chatContainerEl.scrollHeight;
@@ -592,4 +626,26 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function formatDateDivider(dateObj) {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+
+  const targetDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+
+  if (targetDate.getTime() === today.getTime()) {
+    return 'Hari Ini';
+  } else if (targetDate.getTime() === yesterday.getTime()) {
+    return 'Kemarin';
+  } else {
+    return dateObj.toLocaleDateString('id-ID', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    });
+  }
 }

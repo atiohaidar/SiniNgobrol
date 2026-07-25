@@ -29,7 +29,7 @@ discussions.post('/', async (c) => {
   }
 
   const discussion = await createDiscussion(c.env.DB, user.id, title);
-  return c.json(discussion, 210);
+  return c.json(discussion, 201);
 });
 
 discussions.put('/:id', async (c) => {
