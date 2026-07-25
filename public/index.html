@@ -1,52 +1,382 @@
 <!DOCTYPE html>
 <html lang="id">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BahasIde - Brainstorming Tool</title>
+  <title>BahasIde - Socrates Brainstorming Tool</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/win98.css">
-  <link rel="stylesheet" href="/css/app.css">
-</head>
+  <style>
+    /* Styling for Retro Desktop Environment */
+    body {
+      background-color: #008080; /* Teal background */
+      display: block; /* Override center flex for desktop layout */
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .desktop-area {
+      height: calc(100vh - 28px); /* Taskbar is 28px */
+      width: 100%;
+      position: relative;
+      padding: 20px;
+    }
 
+    /* Desktop Icons */
+    .desktop-shortcuts {
+      position: absolute;
+      left: 20px;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      z-index: 10;
+    }
+
+    .shortcut {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 80px;
+      cursor: pointer;
+      text-align: center;
+      gap: 4px;
+    }
+
+    .shortcut:hover .shortcut-text {
+      background-color: #000080;
+      color: #FFFFFF;
+      outline: 1px dotted #FFFFFF;
+    }
+
+    .shortcut-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .shortcut-text {
+      color: #FFFFFF;
+      font-size: 11px;
+      padding: 2px 4px;
+      font-family: var(--win98-retro-font);
+      word-wrap: break-word;
+      text-shadow: 1px 1px 1px #000000;
+    }
+
+    /* Centered Main Window */
+    .centered-window-container {
+      position: absolute;
+      left: 50%;
+      top: 45%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      max-width: 90%;
+      z-index: 5;
+    }
+
+    /* Notepad Window (Hidden by default) */
+    .readme-window-container {
+      position: absolute;
+      left: 55%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 440px;
+      max-width: 90%;
+      z-index: 6;
+      display: none;
+    }
+
+    /* Taskbar */
+    .taskbar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 28px;
+      background-color: var(--win98-bg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px;
+      z-index: 20;
+      box-shadow: 
+        inset 1px 1px 0 var(--win98-highlight),
+        0 -1px 0 var(--win98-dark);
+      border-top: 1px solid var(--win98-light);
+    }
+
+    .taskbar-left {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-start {
+      font-weight: bold;
+      font-family: var(--win98-retro-font);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      height: 22px;
+      box-shadow: 
+        inset 1px 1px 0 var(--win98-highlight),
+        inset -1px -1px 0 var(--win98-dark),
+        inset 2px 2px 0 var(--win98-light),
+        inset -2px -2px 0 var(--win98-shadow);
+      background-color: var(--win98-bg);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-start:active, .btn-start.active {
+      box-shadow: 
+        inset 1px 1px 0 var(--win98-dark),
+        inset -1px -1px 0 var(--win98-highlight);
+      padding-top: 3px;
+      padding-left: 7px;
+    }
+
+    .taskbar-divider {
+      width: 2px;
+      height: 18px;
+      background-color: var(--win98-shadow);
+      border-right: 1px solid var(--win98-highlight);
+      margin: 0 4px;
+    }
+
+    .taskbar-items {
+      display: flex;
+      gap: 4px;
+    }
+
+    .taskbar-item {
+      padding: 2px 8px;
+      height: 22px;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 100px;
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 
+        inset 1px 1px 0 var(--win98-highlight),
+        inset -1px -1px 0 var(--win98-dark),
+        inset 2px 2px 0 var(--win98-light),
+        inset -2px -2px 0 var(--win98-shadow);
+      background-color: var(--win98-bg);
+      border: none;
+      cursor: pointer;
+    }
+
+    .taskbar-item:active, .taskbar-item.active {
+      box-shadow: 
+        inset 1px 1px 0 var(--win98-dark),
+        inset -1px -1px 0 var(--win98-highlight);
+      padding-top: 3px;
+      padding-left: 9px;
+    }
+
+    .taskbar-right {
+      display: flex;
+      align-items: center;
+      height: 22px;
+      padding: 2px 6px;
+      background-color: var(--win98-bg);
+      box-shadow: 
+        inset 1px 1px 0 var(--win98-shadow),
+        inset -1px -1px 0 var(--win98-highlight),
+        inset 2px 2px 0 var(--win98-dark),
+        inset -2px -2px 0 var(--win98-light);
+      font-size: 11px;
+      font-family: var(--win98-retro-font);
+      gap: 6px;
+    }
+
+    /* Start Menu */
+    .start-menu {
+      position: absolute;
+      bottom: 28px;
+      left: 2px;
+      width: 200px;
+      background-color: var(--win98-bg);
+      box-shadow: 
+        inset 1px 1px 0 var(--win98-highlight),
+        inset -1px -1px 0 var(--win98-dark),
+        inset 2px 2px 0 var(--win98-light),
+        inset -2px -2px 0 var(--win98-shadow),
+        2px 2px 10px rgba(0,0,0,0.3);
+      display: none;
+      z-index: 30;
+      padding: 2px;
+    }
+
+    .start-menu-sidebar {
+      background: linear-gradient(180deg, var(--win98-title-to), var(--win98-title-from));
+      width: 28px;
+      color: #FFFFFF;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      text-align: center;
+      font-family: var(--win98-retro-font);
+      font-size: 14px;
+      font-weight: bold;
+      padding: 8px 4px;
+      letter-spacing: 1px;
+    }
+
+    .start-menu-content {
+      display: flex;
+      width: 100%;
+    }
+
+    .start-menu-items {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .start-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      color: #000000;
+      text-decoration: none;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .start-menu-item:hover {
+      background-color: var(--win98-selected-bg);
+      color: var(--win98-selected-text);
+    }
+
+    .start-menu-divider {
+      height: 1px;
+      background-color: var(--win98-shadow);
+      border-bottom: 1px solid var(--win98-highlight);
+      margin: 4px 2px;
+    }
+
+    /* Landing Content */
+    .landing-welcome {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 16px;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-title {
+      font-family: var(--win98-retro-font);
+      font-size: 26px;
+      font-weight: bold;
+      color: var(--win98-title-from);
+      letter-spacing: 0.5px;
+    }
+
+    .feature-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .feature-icon {
+      margin-top: 2px;
+    }
+
+    .action-row {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .btn-main {
+      font-weight: bold;
+      padding: 6px 16px;
+      min-width: 100px;
+      box-shadow: 
+        inset 1px 1px 0 var(--win98-highlight),
+        inset -1px -1px 0 var(--win98-dark),
+        inset 2px 2px 0 var(--win98-light),
+        inset -2px -2px 0 var(--win98-shadow);
+      background-color: var(--win98-bg);
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-main:active {
+      box-shadow: 
+        inset 1px 1px 0 var(--win98-dark),
+        inset -1px -1px 0 var(--win98-highlight);
+      padding-top: 7px;
+      padding-left: 17px;
+    }
+
+    .btn-main.default {
+      outline: 1px solid #000000;
+    }
+
+    .action-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      color: #000000;
+    }
+  </style>
+</head>
 <body>
 
   <!-- Win98 Retro Pixel Art SVG Symbols -->
   <svg style="display: none;">
+    <!-- Start Button Logo -->
+    <symbol id="icon-start-logo" viewBox="0 0 16 16">
+      <path d="M1 2h6v5H1z" fill="#FF3333"/>
+      <path d="M8 2h6v5H8z" fill="#33CC33"/>
+      <path d="M1 8h6v5H1z" fill="#0066FF"/>
+      <path d="M8 8h6v5H8z" fill="#FFCC00"/>
+    </symbol>
+
+    <!-- My Computer Icon -->
+    <symbol id="icon-my-computer" viewBox="0 0 32 32">
+      <rect x="4" y="4" width="24" height="18" fill="#C0C0C0" stroke="#000000" stroke-width="2"/>
+      <rect x="6" y="6" width="20" height="14" fill="#000080"/>
+      <polygon points="12,22 20,22 22,26 10,26" fill="#C0C0C0" stroke="#000000" stroke-width="2"/>
+      <line x1="8" y1="28" x2="24" y2="28" stroke="#000000" stroke-width="2"/>
+    </symbol>
+
     <!-- Folder Icon -->
     <symbol id="icon-folder" viewBox="0 0 16 16">
       <path d="M1 3h5l2 2h7v9H1z" fill="#E6AC00" />
       <path d="M2 5h12v7H2z" fill="#FFCC00" />
       <path d="M1 3h5l2 2h7v1H1z" fill="#FFF099" />
       <path d="M1 12h14v1H1z" fill="#997300" />
-    </symbol>
-
-    <!-- New Doc / New Discussion Icon -->
-    <symbol id="icon-new-doc" viewBox="0 0 16 16">
-      <path d="M3 1h7l4 4v10H3z" fill="#FFFFFF" />
-      <path d="M3 1h7v4h4v10H3z" fill="none" stroke="#000000" stroke-width="1" />
-      <path d="M10 1l4 4h-4z" fill="#DFDFDF" />
-      <path d="M6 7h4v2H6zM8 5v6H7V5z" fill="#008000" />
-    </symbol>
-
-    <!-- Floppy Disk (Export) Icon -->
-    <symbol id="icon-floppy" viewBox="0 0 16 16">
-      <path d="M2 1h12v14H2z" fill="#000080" />
-      <path d="M4 1h8v5H4z" fill="#FFFFFF" />
-      <path d="M9 2h2v3H9z" fill="#000080" />
-      <path d="M4 9h8v6H4z" fill="#C0C0C0" />
-      <path d="M6 10h4v4H6z" fill="#000080" />
-    </symbol>
-
-    <!-- Lightbulb (Ide) Icon -->
-    <symbol id="icon-bulb" viewBox="0 0 16 16">
-      <path d="M6 2h4v1H6zM5 3h6v2H5zM4 5h8v4H4zM5 9h6v2H5z" fill="#FFD700" />
-      <path d="M6 11h4v2H6z" fill="#808080" />
-      <path d="M7 13h2v2H7z" fill="#C0C0C0" />
-      <path d="M6 5h1v3H6z" fill="#FFFFFF" />
     </symbol>
 
     <!-- Help Icon -->
@@ -56,357 +386,324 @@
       <path d="M6 4h4v1H6zM9 5h2v3H9zM7 7h2v2H7zM7 10h2v2H7z" fill="#FFFFFF" />
     </symbol>
 
-    <!-- Logout / Exit Icon -->
-    <symbol id="icon-logout" viewBox="0 0 16 16">
-      <path d="M2 1h7v14H2z" fill="#800000" />
-      <path d="M3 2h5v12H3z" fill="#CC0000" />
-      <path d="M7 7h2v2H7z" fill="#FFD700" />
-      <path d="M10 7h4v2h-4z" fill="#000000" />
-      <path d="M12 5l3 3-3 3z" fill="#000000" />
-    </symbol>
-
-    <!-- Trash / Delete Icon -->
-    <symbol id="icon-trash" viewBox="0 0 16 16">
-      <path d="M5 2h6v1H5z" fill="#808080" />
-      <path d="M3 3h10v2H3z" fill="#C0C0C0" />
-      <path d="M4 5h8v10H4z" fill="#FFFFFF" />
-      <path d="M4 5h8v10H4z" fill="none" stroke="#808080" stroke-width="1" />
-      <path d="M6 7h1v6H6zM9 7h1v6H9z" fill="#000080" />
-    </symbol>
-
-    <!-- Link / Ref Icon -->
-    <symbol id="icon-link" viewBox="0 0 16 16">
-      <path d="M3 8h4v2H3zM9 6h4v2H9z" fill="#000080" />
-      <path d="M5 5h4v2H5zM7 9h4v2H7z" fill="#0000FF" />
-    </symbol>
-
-    <!-- Question Icon -->
-    <symbol id="icon-question" viewBox="0 0 16 16">
-      <circle cx="8" cy="8" r="7" fill="#CC0000" />
-      <path d="M6 4h4v1H6zM9 5h2v3H9zM7 7h2v2H7zM7 10h2v2H7z" fill="#FFFFFF" />
-    </symbol>
-
-    <!-- Checkmark Icon -->
-    <symbol id="icon-check" viewBox="0 0 16 16">
-      <circle cx="8" cy="8" r="7" fill="#008000" />
-      <path d="M4 8l3 3 5-5" fill="none" stroke="#FFFFFF" stroke-width="2" />
-    </symbol>
-
     <!-- Info Icon -->
     <symbol id="icon-info" viewBox="0 0 16 16">
       <circle cx="8" cy="8" r="7" fill="#000080" />
       <path d="M7 4h2v2H7zM7 7h2v5H7z" fill="#FFFFFF" />
     </symbol>
 
-    <!-- Warning Icon -->
-    <symbol id="icon-warning" viewBox="0 0 16 16">
-      <path d="M8 1l7 14H1z" fill="#FFCC00" />
-      <path d="M8 1l7 14H1z" fill="none" stroke="#000000" stroke-width="1" />
-      <path d="M7 5h2v5H7zM7 11h2v2H7z" fill="#000000" />
-      <!-- Search Icon -->
-      <symbol id="icon-search" viewBox="0 0 16 16">
-        <circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#000080" stroke-width="2" />
-        <path d="M10 10l4.5 4.5" stroke="#000080" stroke-width="2" stroke-linecap="square" />
-      </symbol>
+    <!-- Bulb Icon -->
+    <symbol id="icon-bulb" viewBox="0 0 16 16">
+      <path d="M6 2h4v1H6zM5 3h6v2H5zM4 5h8v4H4zM5 9h6v2H5z" fill="#FFD700" />
+      <path d="M6 11h4v2H6z" fill="#808080" />
+      <path d="M7 13h2v2H7z" fill="#C0C0C0" />
+    </symbol>
+
+    <!-- Notepad Icon -->
+    <symbol id="icon-notepad" viewBox="0 0 32 32">
+      <rect x="6" y="2" width="20" height="28" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+      <line x1="10" y1="8" x2="22" y2="8" stroke="#808080" stroke-width="2"/>
+      <line x1="10" y1="14" x2="22" y2="14" stroke="#808080" stroke-width="2"/>
+      <line x1="10" y1="20" x2="18" y2="20" stroke="#808080" stroke-width="2"/>
+      <polygon points="20,24 24,20 25,25" fill="#E6AC00" stroke="#000000" stroke-width="1"/>
+    </symbol>
+
+    <!-- Trash / Recycle Icon -->
+    <symbol id="icon-trash" viewBox="0 0 32 32">
+      <rect x="8" y="8" width="16" height="20" fill="#C0C0C0" stroke="#000000" stroke-width="2"/>
+      <line x1="6" y1="8" x2="26" y2="8" stroke="#000000" stroke-width="2"/>
+      <rect x="12" y="4" width="8" height="4" fill="#C0C0C0" stroke="#000000" stroke-width="2"/>
+    </symbol>
   </svg>
 
-  <!-- Main Win98 Window Shell -->
-  <div class="win98-window" id="app-window">
+  <div class="desktop-area">
 
-    <!-- Title Bar -->
-    <div class="win98-titlebar">
-      <div class="win98-titlebar-text">
-        <span style="background:#C0C0C0; color:#000080; padding:0 3px; font-weight:bold; font-size:11px;">BI</span>
-        <span>BahasIde - Brainstorming Tool</span>
+    <!-- Desktop Shortcuts -->
+    <div class="desktop-shortcuts">
+      <div class="shortcut" id="shortcut-app">
+        <svg class="shortcut-icon"><use href="#icon-my-computer"/></svg>
+        <span class="shortcut-text">BahasIde.exe</span>
       </div>
-      <div class="win98-titlebar-controls">
-        <button class="win98-btn-titlebar" id="btn-logout" title="Logout Akun (Alt+Q)" style="cursor: pointer;">
-          <svg class="win98-icon" style="width: 11px; height: 11px;">
-            <use href="#icon-logout" />
-          </svg>
+      <div class="shortcut" id="shortcut-readme">
+        <svg class="shortcut-icon"><use href="#icon-notepad"/></svg>
+        <span class="shortcut-text">ReadMe.txt</span>
+      </div>
+      <div class="shortcut" onclick="alert('Keranjang sampah sudah bersih!')">
+        <svg class="shortcut-icon"><use href="#icon-trash"/></svg>
+        <span class="shortcut-text">Recycle Bin</span>
+      </div>
+    </div>
+
+    <!-- Centered Main Window: Welcome to BahasIde -->
+    <div class="centered-window-container" id="window-welcome">
+      <div class="win98-window">
+        <!-- Title Bar -->
+        <div class="win98-titlebar">
+          <div class="win98-titlebar-text">
+            <span style="background:#C0C0C0; color:#000080; padding:0 3px; font-weight:bold; font-size:11px;">BI</span>
+            <span>Welcome to BahasIde</span>
+          </div>
+          <div class="win98-titlebar-controls">
+            <button class="win98-btn-titlebar" onclick="document.getElementById('window-welcome').style.display='none'; document.getElementById('taskbar-welcome').classList.remove('active')">✕</button>
+          </div>
+        </div>
+
+        <!-- Window Body -->
+        <div class="win98-raised landing-welcome">
+          <!-- Logo & Title -->
+          <div class="logo-container">
+            <svg style="width: 32px; height: 32px; fill: #000080;"><use href="#icon-bulb"/></svg>
+            <div class="logo-title">BahasIde v1.0</div>
+          </div>
+
+          <div>
+            <p style="font-size: 13px; font-weight: 500; margin-bottom: 8px; line-height: 1.4;">
+              Organisir pemikiran, temukan jawaban, dan matangkan konsep brainstorming kamu menggunakan metode Socrates secara mandiri.
+            </p>
+            <p style="color: #444; line-height: 1.4;">
+              BahasIde dirancang dengan antarmuka klasik Windows 98 yang intuitif untuk membantumu mencatat pertanyaan, merumuskan jawaban, menyematkan referensi riset, hingga mengekspor ide final untuk diproses lebih lanjut oleh AI.
+            </p>
+          </div>
+
+          <!-- Feature Box -->
+          <div class="win98-sunken" style="padding: 10px; border: 1px solid var(--win98-shadow);">
+            <ul class="feature-list">
+              <li class="feature-item">
+                <svg class="win98-icon feature-icon" style="color: #000080;"><use href="#icon-help"/></svg>
+                <div><strong>Socrates Brainstorming</strong>: Ajukan pertanyaan dulu, kumpulkan jawabannya kemudian. Satu pertanyaan bisa memiliki banyak bubble jawaban.</div>
+              </li>
+              <li class="feature-item">
+                <svg class="win98-icon feature-icon"><use href="#icon-folder"/></svg>
+                <div><strong>Multiple Discussions</strong>: Kelola dan kelompokkan berbagai topik pemikiran secara terpisah agar tetap terstruktur.</div>
+              </li>
+              <li class="feature-item">
+                <svg class="win98-icon feature-icon"><use href="#icon-info"/></svg>
+                <div><strong>Reference Links</strong>: Cantumkan tautan referensi pada setiap jawaban untuk memperkuat validitas ide kamu.</div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="action-row">
+            <a href="/register.html" class="win98-btn btn-main action-link">
+              Register
+            </a>
+            <a href="/login.html" id="btn-login-main" class="win98-btn default btn-main action-link">
+              Masuk / Login
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ReadMe Text Window (Hidden by default) -->
+    <div class="readme-window-container" id="window-readme">
+      <div class="win98-window">
+        <!-- Title Bar -->
+        <div class="win98-titlebar">
+          <div class="win98-titlebar-text">
+            <svg class="win98-icon"><use href="#icon-notepad"/></svg>
+            <span>ReadMe.txt - Notepad</span>
+          </div>
+          <div class="win98-titlebar-controls">
+            <button class="win98-btn-titlebar" onclick="document.getElementById('window-readme').style.display='none'; document.getElementById('taskbar-readme').classList.remove('active')">✕</button>
+          </div>
+        </div>
+
+        <!-- Menu Bar -->
+        <div class="win98-menubar">
+          <div class="win98-menu-item">File</div>
+          <div class="win98-menu-item">Edit</div>
+          <div class="win98-menu-item">Search</div>
+          <div class="win98-menu-item">Help</div>
+        </div>
+
+        <!-- Notepad Body -->
+        <div class="win98-sunken" style="flex: 1; padding: 12px; height: 260px; overflow-y: auto; font-family: monospace; white-space: pre-wrap; line-height: 1.5; font-size: 11px; user-select: text;">
+=== BAHAS IDE — METODE SOCRATES ===
+
+Mengapa dinamakan BahasIde?
+Aplikasi ini terinspirasi dari metode Socrates untuk mencari pengetahuan dengan cara bertanya.
+
+Prinsip Utama:
+1. Kita tidak langsung mengumpulkan jawaban, melainkan mengumpulkan PERTANYAAN terlebih dahulu.
+2. Nanti, jawaban dicari dan dikembangkan satu per satu.
+3. Konsepnya seperti chat messenger, tapi yang bertanya Anda dan yang menjawab juga Anda sendiri.
+4. Anda bisa menandai pertanyaan mana saja yang belum terjawab demi melengkapi kerangka berpikir.
+5. Ekspor hasilnya ke format Markdown (.md) yang rapi, lalu salin langsung ke AI (seperti ChatGPT atau Claude) untuk disintesis menjadi ide final yang komprehensif.
+
+Dibuat dengan estetika Windows 98 klasik. Selamat melakukan brainstorming!
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Taskbar -->
+  <div class="taskbar">
+    <div class="taskbar-left">
+      <button class="btn-start" id="btn-start">
+        <svg style="width: 14px; height: 14px; margin-right: 2px;"><use href="#icon-start-logo"/></svg>
+        Start
+      </button>
+      <div class="taskbar-divider"></div>
+      <div class="taskbar-items">
+        <button class="taskbar-item active" id="taskbar-welcome" onclick="toggleWindow('window-welcome', 'taskbar-welcome')">
+          <svg class="win98-icon"><use href="#icon-bulb"/></svg>
+          Welcome to Bah...
+        </button>
+        <button class="taskbar-item" id="taskbar-readme" style="display: none;" onclick="toggleWindow('window-readme', 'taskbar-readme')">
+          <svg class="win98-icon"><use href="#icon-notepad"/></svg>
+          ReadMe.txt - N...
         </button>
       </div>
     </div>
-
-    <!-- Toolbar -->
-    <div class="win98-toolbar">
-      <button class="win98-btn mobile-only-btn" id="btn-toggle-sidebar" title="Toggle List Diskusi">
-        <svg class="win98-icon">
-          <use href="#icon-folder" />
-        </svg> List
-      </button>
-      <button class="win98-btn" id="btn-new-discussion">
-        <svg class="win98-icon">
-          <use href="#icon-new-doc" />
-        </svg> Diskusi Baru
-      </button>
-      <button class="win98-btn" id="btn-export">
-        <svg class="win98-icon">
-          <use href="#icon-floppy" />
-        </svg> Export
-      </button>
-      <button class="win98-btn" id="btn-ide-final">
-        <svg class="win98-icon">
-          <use href="#icon-bulb" />
-        </svg> Ide Final
-      </button>
-      <button class="win98-btn" id="btn-help">
-        <svg class="win98-icon">
-          <use href="#icon-help" />
-        </svg> Bantuan
-      </button>
+    <div class="taskbar-right">
+      <span id="system-clock">12:00 PM</span>
     </div>
-
-    <!-- Main Workspace Content -->
-    <div class="main-content">
-
-      <!-- Left Sidebar: Daftar Diskusi -->
-      <aside class="sidebar">
-        <div class="sidebar-header">Daftar Diskusi</div>
-        <div style="padding: 2px 0; position: relative; display: flex; align-items: center;">
-          <svg class="win98-icon"
-            style="position: absolute; left: 5px; width: 12px; height: 12px; pointer-events: none;">
-            <use href="#icon-search" />
-          </svg>
-          <input type="text" id="sidebar-search-input" class="win98-input" placeholder="Cari diskusi..."
-            style="width: 100%; font-size: 11px; padding: 3px 6px 3px 20px;">
-        </div>
-        <div class="discussion-list-container win98-sunken" id="discussion-list">
-          <!-- Loaded dynamically by sidebar.js -->
-        </div>
-        <div class="sidebar-actions">
-          <button class="win98-btn" id="btn-sidebar-new">
-            <svg class="win98-icon">
-              <use href="#icon-new-doc" />
-            </svg> Baru
-          </button>
-          <button class="win98-btn" id="btn-sidebar-delete">
-            <svg class="win98-icon">
-              <use href="#icon-trash" />
-            </svg> Hapus
-          </button>
-        </div>
-      </aside>
-
-      <!-- Right Discussion Panel -->
-      <main class="discussion-panel">
-
-        <!-- Header -->
-        <div class="discussion-panel-header">
-          <div class="discussion-title-display win98-sunken" id="discussion-header-title">
-            Pilih diskusi di samping
-          </div>
-          <span style="font-size: 11px; color: #666;" id="discussion-header-date"></span>
-        </div>
-
-        <!-- Filter Bar -->
-        <div class="filter-bar">
-          <div class="filter-controls">
-            <span style="font-weight: bold;">Filter:</span>
-            <label class="win98-radio-label">
-              <input type="radio" name="chat-filter" id="filter-all" value="all" checked> Semua
-            </label>
-            <label class="win98-radio-label">
-              <input type="radio" name="chat-filter" id="filter-answered" value="answered"> Terjawab
-            </label>
-            <label class="win98-radio-label">
-              <input type="radio" name="chat-filter" id="filter-unanswered" value="unanswered"> Belum Dijawab
-            </label>
-          </div>
-          <span style="font-size: 11px; color: #666;" id="filter-stats-text">-</span>
-        </div>
-
-        <!-- Chat Container -->
-        <div class="chat-container win98-sunken" id="chat-container">
-          <!-- Loaded dynamically by chat.js -->
-        </div>
-
-        <!-- Bottom Input Area -->
-        <div class="input-area">
-
-          <!-- Reply Target Preview Bar (WhatsApp style) -->
-          <div class="reply-target-bar" id="reply-target-bar" style="display: none;">
-            <span class="reply-target-text" id="reply-target-text">Replying to: -</span>
-            <span class="cancel-reply-btn" id="btn-cancel-reply" title="Batal Reply">✕ Batal</span>
-          </div>
-
-          <div class="input-row">
-            <!-- Mode Selector -->
-            <div class="win98-radio-group"
-              style="display: flex; flex-direction: column; justify-content: center; gap: 4px;">
-              <label class="win98-radio-label" title="Shortcut: Alt+T">
-                <input type="radio" name="input-mode" id="mode-tanya" value="tanya"> Tanya <span
-                  style="font-size: 11px; color: #666;">(Alt+T)</span>
-              </label>
-              <label class="win98-radio-label" title="Shortcut: Alt+J">
-                <input type="radio" name="input-mode" id="mode-jawab" value="jawab" checked> Jawab <span
-                  style="font-size: 11px; color: #666;">(Alt+J)</span>
-              </label>
-            </div>
-
-            <!-- Message Text Area -->
-            <textarea id="input-message" class="win98-input" rows="2"
-              placeholder="Tulis jawaban kamu di sini... (tanpa reply akan jadi Ide)"></textarea>
-
-            <!-- Send Button -->
-            <button class="win98-btn default" id="btn-send">Kirim<br><span
-                style="font-size: 11px; font-weight: normal;">(Enter)</span></button>
-          </div>
-
-
-        </div>
-
-      </main>
-
-    </div>
-
-    <!-- Status Bar -->
-    <div class="win98-statusbar">
-      <div class="win98-status-segment" id="status-discussion-info" style="flex: 2;">Diskusi: -</div>
-      <div class="win98-status-segment" id="status-user-info" style="flex: 1;">User: -</div>
-      <div class="win98-status-segment" id="status-mode-info" style="flex: 1.5;">BahasIde v1.0 | Mode: Jawab</div>
-    </div>
-
   </div>
 
-  <!-- Win98 Retro Modals Container -->
-
-  <!-- Modal: Diskusi Baru -->
-  <div class="win98-modal-overlay" id="modal-new-discussion" style="display: none;">
-    <div class="win98-window" style="width: 320px;">
-      <div class="win98-titlebar">
-        <div class="win98-titlebar-text" style="display: flex; align-items: center; gap: 4px;">
-          <svg class="win98-icon">
-            <use href="#icon-new-doc" />
-          </svg> Diskusi Baru
-        </div>
-        <button class="win98-btn-titlebar modal-close-btn">✕</button>
-      </div>
-      <div class="win98-modal-body">
-        <label for="input-discussion-title" style="font-weight: bold;">Judul Diskusi:</label>
-        <input type="text" id="input-discussion-title" class="win98-input" placeholder="Contoh: Software Architecture">
-        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
-          <button class="win98-btn default" id="modal-btn-confirm-discussion">OK</button>
-          <button class="win98-btn" id="modal-btn-cancel-discussion">Batal</button>
+  <!-- Start Menu -->
+  <div class="start-menu" id="start-menu">
+    <div class="start-menu-content">
+      <div class="start-menu-sidebar">BahasIde 98</div>
+      <div class="start-menu-items">
+        <a href="/login.html" id="start-menu-login" class="start-menu-item">
+          <svg class="win98-icon"><use href="#icon-my-computer"/></svg>
+          <span>Masuk / Login</span>
+        </a>
+        <a href="/register.html" class="start-menu-item">
+          <svg class="win98-icon"><use href="#icon-folder"/></svg>
+          Daftar Akun Baru
+        </a>
+        <div class="start-menu-divider"></div>
+        <div class="start-menu-item" onclick="document.getElementById('window-readme').style.display='block'; document.getElementById('taskbar-readme').style.display='flex'; document.getElementById('taskbar-readme').classList.add('active'); document.getElementById('start-menu').style.display='none'">
+          <svg class="win98-icon"><use href="#icon-help"/></svg>
+          Bantuan (ReadMe)
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal: Tambah Referensi Link -->
-  <div class="win98-modal-overlay" id="modal-add-ref" style="display: none;">
-    <div class="win98-window" style="width: 360px;">
-      <div class="win98-titlebar">
-        <div class="win98-titlebar-text" style="display: flex; align-items: center; gap: 4px;">
-          <svg class="win98-icon">
-            <use href="#icon-link" />
-          </svg> Tambah Referensi Link
-        </div>
-        <button class="win98-btn-titlebar modal-close-btn">✕</button>
-      </div>
-      <div class="win98-modal-body">
-        <label for="input-ref-url" style="font-weight: bold;">URL Referensi:</label>
-        <input type="text" id="input-ref-url" class="win98-input"
-          placeholder="https://refactoring.guru/design-patterns">
+  <!-- Scripts -->
+  <script type="module">
+    import { api } from '/js/api.js';
 
-        <label for="input-ref-title" style="font-weight: bold; margin-top: 6px;">Judul / Deskripsi (Opsional):</label>
-        <input type="text" id="input-ref-title" class="win98-input" placeholder="Contoh: Refactoring Guru">
+    // Clock functionality
+    function updateClock() {
+      const clockEl = document.getElementById('system-clock');
+      if (clockEl) {
+        const now = new Date();
+        clockEl.textContent = now.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: true
+        });
+      }
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
 
-        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
-          <button class="win98-btn default" id="modal-btn-confirm-ref">Simpan</button>
-          <button class="win98-btn" id="modal-btn-cancel-ref">Batal</button>
-        </div>
-      </div>
-    </div>
-  </div>
+    // Start Menu Toggle
+    const btnStart = document.getElementById('btn-start');
+    const startMenu = document.getElementById('start-menu');
 
-  <!-- Modal: Export -->
-  <div class="win98-modal-overlay" id="modal-export" style="display: none;">
-    <div class="win98-window" style="width: 320px;">
-      <div class="win98-titlebar">
-        <div class="win98-titlebar-text" style="display: flex; align-items: center; gap: 4px;">
-          <svg class="win98-icon">
-            <use href="#icon-floppy" />
-          </svg> Export Hasil Diskusi
-        </div>
-        <button class="win98-btn-titlebar modal-close-btn">✕</button>
-      </div>
-      <div class="win98-modal-body">
-        <p style="font-weight: bold; margin-bottom: 6px;">Pilih Format Export:</p>
-        <label class="win98-radio-label" style="margin-bottom: 4px;">
-          <input type="radio" name="export-format" value="md" checked> Markdown (.md)
-        </label>
-        <label class="win98-radio-label" style="margin-bottom: 4px;">
-          <input type="radio" name="export-format" value="txt"> Plain Text (.txt)
-        </label>
-        <label class="win98-radio-label" style="margin-bottom: 4px;">
-          <input type="radio" name="export-format" value="copy"> Copy Markdown ke Clipboard (untuk AI)
-        </label>
+    btnStart.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isVisible = startMenu.style.display === 'flex';
+      startMenu.style.display = isVisible ? 'none' : 'flex';
+      if (!isVisible) {
+        btnStart.classList.add('active');
+      } else {
+        btnStart.classList.remove('active');
+      }
+    });
 
-        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
-          <button class="win98-btn default" id="modal-btn-confirm-export">Export</button>
-          <button class="win98-btn" id="modal-btn-cancel-export">Batal</button>
-        </div>
-      </div>
-    </div>
-  </div>
+    document.addEventListener('click', () => {
+      startMenu.style.display = 'none';
+      btnStart.classList.remove('active');
+    });
 
-  <!-- Modal: Alert / Message Box -->
-  <div class="win98-modal-overlay" id="modal-alert" style="display: none;">
-    <div class="win98-window" style="width: 320px;">
-      <div class="win98-titlebar">
-        <div class="win98-titlebar-text" id="modal-alert-title">BahasIde - Informasi</div>
-        <button class="win98-btn-titlebar modal-close-btn" id="modal-alert-close-top">✕</button>
-      </div>
-      <div class="win98-modal-body">
-        <div style="display: flex; gap: 12px; align-items: center;">
-          <div id="modal-alert-icon" style="display: flex; align-items: center;">
-            <svg class="win98-icon" style="width: 28px; height: 28px;">
-              <use href="#icon-info" />
-            </svg>
-          </div>
-          <div id="modal-alert-msg" style="font-size: 11px; flex: 1;">(Fitur ini belum dibuat)</div>
-        </div>
-        <div style="display: flex; justify-content: flex-end; margin-top: 12px;">
-          <button class="win98-btn default modal-close-btn" id="modal-btn-alert-ok" style="width: 70px;">OK</button>
-        </div>
-      </div>
-    </div>
-  </div>
+    // Desktop Shortcut bindings
+    document.getElementById('shortcut-app').addEventListener('dblclick', () => {
+      const win = document.getElementById('window-welcome');
+      win.style.display = 'block';
+      const task = document.getElementById('taskbar-welcome');
+      task.style.display = 'flex';
+      task.classList.add('active');
+    });
+    // Single tap for mobile support
+    document.getElementById('shortcut-app').addEventListener('click', (e) => {
+      if (window.innerWidth <= 768) {
+        const win = document.getElementById('window-welcome');
+        win.style.display = 'block';
+        const task = document.getElementById('taskbar-welcome');
+        task.style.display = 'flex';
+        task.classList.add('active');
+      }
+    });
 
-  <!-- Modal: Confirm Dialog (Retro Win98 Dialog) -->
-  <div class="win98-modal-overlay" id="modal-confirm" style="display: none;">
-    <div class="win98-window" style="width: 320px;">
-      <div class="win98-titlebar">
-        <div class="win98-titlebar-text" id="modal-confirm-title">BahasIde - Konfirmasi</div>
-        <button class="win98-btn-titlebar modal-close-btn" id="modal-confirm-close-top">✕</button>
-      </div>
-      <div class="win98-modal-body">
-        <div style="display: flex; gap: 14px; align-items: center; padding: 4px 0;">
-          <div id="modal-confirm-icon" style="display: flex; align-items: center;">
-            <svg class="win98-icon" style="width: 28px; height: 28px;">
-              <use href="#icon-warning" />
-            </svg>
-          </div>
-          <div id="modal-confirm-msg" style="font-size: 11px; flex: 1; line-height: 1.4;">Apakah Anda yakin?</div>
-        </div>
-        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
-          <button class="win98-btn default" id="modal-confirm-btn-yes" style="min-width: 65px;">Ya</button>
-          <button class="win98-btn" id="modal-confirm-btn-no" style="min-width: 65px;">Batal</button>
-        </div>
-      </div>
-    </div>
-  </div>
+    document.getElementById('shortcut-readme').addEventListener('dblclick', () => {
+      const win = document.getElementById('window-readme');
+      win.style.display = 'block';
+      const task = document.getElementById('taskbar-readme');
+      task.style.display = 'flex';
+      task.classList.add('active');
+    });
+    document.getElementById('shortcut-readme').addEventListener('click', (e) => {
+      if (window.innerWidth <= 768) {
+        const win = document.getElementById('window-readme');
+        win.style.display = 'block';
+        const task = document.getElementById('taskbar-readme');
+        task.style.display = 'flex';
+        task.classList.add('active');
+      }
+    });
 
-  <!-- Win98 Retro Toast Notification -->
-  <div id="win98-toast">
-    <svg class="win98-icon" id="toast-icon">
-      <use href="#icon-info" />
-    </svg>
-    <span id="toast-message">Notifikasi</span>
-  </div>
+    // Window toggle helper
+    window.toggleWindow = function(windowId, taskbarId) {
+      const win = document.getElementById(windowId);
+      const task = document.getElementById(taskbarId);
+      if (win.style.display === 'none') {
+        win.style.display = 'block';
+        task.classList.add('active');
+      } else {
+        win.style.display = 'none';
+        task.classList.remove('active');
+      }
+    };
 
-  <script type="module" src="/js/app.js"></script>
+    // Session status check: if already logged in, adapt Login button and start menu
+    try {
+      const authData = await api.getMe();
+      if (authData && authData.user) {
+        // Change welcome window login button
+        const btnLoginMain = document.getElementById('btn-login-main');
+        if (btnLoginMain) {
+          btnLoginMain.textContent = 'Buka Aplikasi';
+          btnLoginMain.href = '/chat.html';
+        }
+
+        // Change start menu item
+        const startMenuLogin = document.getElementById('start-menu-login');
+        if (startMenuLogin) {
+          startMenuLogin.href = '/chat.html';
+          startMenuLogin.querySelector('span').textContent = 'Buka Aplikasi';
+        }
+        
+        // Add direct app shortcut link on desktop double click
+        document.getElementById('shortcut-app').addEventListener('dblclick', () => {
+          window.location.href = '/chat.html';
+        });
+        document.getElementById('shortcut-app').addEventListener('click', () => {
+          if (window.innerWidth <= 768) {
+            window.location.href = '/chat.html';
+          }
+        });
+      }
+    } catch (e) {
+      console.log('User not logged in yet.');
+    }
+  </script>
 </body>
-
 </html>

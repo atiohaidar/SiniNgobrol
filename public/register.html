@@ -20,6 +20,15 @@
       <path d="M10 1l4 4h-4z" fill="#DFDFDF"/>
       <path d="M6 7h4v2H6zM8 5v6H7V5z" fill="#008000"/>
     </symbol>
+    <symbol id="icon-info" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="7" fill="#000080" />
+      <path d="M7 4h2v2H7zM7 7h2v5H7z" fill="#FFFFFF" />
+    </symbol>
+    <symbol id="icon-warning" viewBox="0 0 16 16">
+      <path d="M8 1l7 14H1z" fill="#FFCC00" />
+      <path d="M8 1l7 14H1z" fill="none" stroke="#000000" stroke-width="1" />
+      <path d="M7 5h2v5H7zM7 11h2v2H7z" fill="#000000" />
+    </symbol>
   </svg>
 
   <div class="win98-window" style="width: 360px;">
@@ -72,11 +81,29 @@
     </div>
   </div>
 
+  <!-- Modal: Alert / Message Box -->
+  <div class="win98-modal-overlay" id="modal-alert" style="display: none;">
+    <div class="win98-window" style="width: 320px;">
+      <div class="win98-titlebar">
+        <div class="win98-titlebar-text" id="modal-alert-title">BahasIde - Informasi</div>
+        <button class="win98-btn-titlebar modal-close-btn" id="modal-alert-close-top">✕</button>
+      </div>
+      <div class="win98-modal-body">
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <div id="modal-alert-icon" style="display: flex; align-items: center;">
+            <svg class="win98-icon" style="width: 28px; height: 28px;">
+              <use href="#icon-info" />
+            </svg>
+          </div>
+          <div id="modal-alert-msg" style="font-size: 11px; flex: 1;">(Informasi)</div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 12px;">
+          <button class="win98-btn default modal-close-btn" id="modal-btn-alert-ok" style="width: 70px;">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script type="module" src="/js/auth.js"></script>
-  <script>
-    document.getElementById('btn-help-register')?.addEventListener('click', () => {
-      alert('BahasIde v1.0 — Brainstorming metode Socrates.\n\nBuat akun baru untuk menyimpan sesi brainstorming kamu secara terpisah.');
-    });
-  </script>
 </body>
 </html>
