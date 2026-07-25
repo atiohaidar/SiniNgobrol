@@ -22,6 +22,15 @@
   -webkit-font-smoothing: none;
 }
 
+/* Pixel Art SVG Icon Helper */
+.win98-icon {
+  width: 16px;
+  height: 16px;
+  vertical-align: text-bottom;
+  display: inline-block;
+  shape-rendering: crispEdges;
+}
+
 body {
   background-color: #008080; /* Classic Windows 98 Teal background */
   min-height: 100vh;
@@ -267,4 +276,108 @@ body {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+
+/* Win98 Progress Badges */
+.win98-badge {
+  font-size: 8px;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-weight: bold;
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.badge-warning {
+  background-color: #FFF0F0;
+  color: #CC0000;
+  border: 1px solid #CC0000;
+}
+
+.badge-success {
+  background-color: #F0FFF0;
+  color: #008000;
+  border: 1px solid #008000;
+}
+
+.badge-neutral {
+  background-color: #F0F0F0;
+  color: #666666;
+  border: 1px solid #999999;
+}
+
+/* Win98 Retro Toast Notification */
+#win98-toast {
+  position: fixed;
+  bottom: 28px;
+  right: 12px;
+  z-index: 10000;
+  padding: 6px 12px;
+  font-size: 11px;
+  display: none;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--win98-bg);
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-highlight),
+    inset -1px -1px 0 var(--win98-dark),
+    inset 2px 2px 0 var(--win98-light),
+    inset -2px -2px 0 var(--win98-shadow),
+    2px 2px 6px rgba(0, 0, 0, 0.4);
+  animation: win98ToastPop 0.2s ease-out;
+}
+
+@keyframes win98ToastPop {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Win98 Custom Context Menu (Right Click) */
+.win98-context-menu {
+  position: fixed;
+  z-index: 20000;
+  background-color: var(--win98-bg);
+  padding: 2px;
+  min-width: 150px;
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-highlight),
+    inset -1px -1px 0 var(--win98-dark),
+    inset 2px 2px 0 var(--win98-light),
+    inset -2px -2px 0 var(--win98-shadow),
+    3px 3px 6px rgba(0, 0, 0, 0.4);
+  display: none;
+  user-select: none;
+}
+
+.win98-context-menu-item {
+  padding: 4px 10px;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #000000;
+  white-space: nowrap;
+}
+
+.win98-context-menu-item:hover {
+  background-color: var(--win98-selected-bg);
+  color: var(--win98-selected-text);
+}
+
+.win98-context-menu-item:hover .win98-icon {
+  filter: brightness(0) invert(1);
+}
+
+.win98-context-menu-divider {
+  height: 1px;
+  background-color: var(--win98-shadow);
+  border-bottom: 1px solid var(--win98-highlight);
+  margin: 3px 2px;
 }

@@ -1,6 +1,75 @@
 import { api } from './api.js';
 import { SidebarManager } from './sidebar.js';
 import { ChatManager } from './chat.js';
+import { ContextMenuManager } from './contextmenu.js';
+
+export function showConfirm(message, title = 'SiniNgobrol - Konfirmasi', iconId = 'icon-warning') {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('modal-confirm');
+    const titleEl = document.getElementById('modal-confirm-title');
+    const msgEl = document.getElementById('modal-confirm-msg');
+    const iconEl = document.getElementById('modal-confirm-icon');
+    const btnYes = document.getElementById('modal-confirm-btn-yes');
+    const btnNo = document.getElementById('modal-confirm-btn-no');
+    const btnClose = document.getElementById('modal-confirm-close-top');
+
+    if (!modal || !btnYes || !btnNo) {
+      resolve(window.confirm(message));
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.innerHTML = message;
+    if (iconEl) {
+      if (iconId.startsWith('icon-')) {
+        iconEl.innerHTML = `<svg class="win98-icon" style="width: 28px; height: 28px;"><use href="#${iconId}"/></svg>`;
+      } else {
+        iconEl.textContent = iconId;
+      }
+    }
+
+    modal.style.display = 'flex';
+
+    function cleanup(result) {
+      modal.style.display = 'none';
+      btnYes.removeEventListener('click', onYes);
+      btnNo.removeEventListener('click', onNo);
+      if (btnClose) btnClose.removeEventListener('click', onNo);
+      resolve(result);
+    }
+
+    function onYes() { cleanup(true); }
+    function onNo() { cleanup(false); }
+
+    btnYes.addEventListener('click', onYes);
+    btnNo.addEventListener('click', onNo);
+    if (btnClose) btnClose.addEventListener('click', onNo);
+  });
+}
+
+let toastTimer = null;
+export function showToast(message, iconId = 'icon-info', durationMs = 2500) {
+  const toastEl = document.getElementById('win98-toast');
+  const msgEl = document.getElementById('toast-message');
+  const iconEl = document.getElementById('toast-icon');
+
+  if (!toastEl || !msgEl) return;
+
+  msgEl.textContent = message;
+  if (iconEl) {
+    iconEl.innerHTML = `<use href="#${iconId}"/>`;
+  }
+
+  toastEl.style.display = 'flex';
+
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toastEl.style.display = 'none';
+  }, durationMs);
+}
+
+window.showConfirm = showConfirm;
+window.showToast = showToast;
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Global modal close button handler (for 'X' in top-right of Win98 modals)
@@ -53,15 +122,28 @@ document.addEventListener('DOMContentLoaded', async () => {
     chatManager.setDiscussion(selectedDiscussion);
   });
 
+  // Initialize Custom Win98 Context Menu (Right Click)
+  const contextMenuManager = new ContextMenuManager(sidebarManager, chatManager);
+
   // Load initial discussions
   await sidebarManager.loadDiscussions();
 
   // Menu / Toolbar Logout button
   const logoutBtnEl = document.getElementById('btn-logout');
   if (logoutBtnEl) {
-    logoutBtnEl.addEventListener('click', async () => {
-      if (confirm('Apakah Anda yakin ingin keluar?')) {
-        await api.logout();
+    logoutBtnEl.addEventListener('click', async (e) => {
+      e.preventDefault();
+      const confirmed = await showConfirm(
+        'Apakah Anda yakin ingin keluar dari aplikasi <b>SiniNgobrol</b>?',
+        'SiniNgobrol - Konfirmasi Keluar',
+        'icon-logout'
+      );
+      if (confirmed) {
+        try {
+          await api.logout();
+        } catch (err) {
+          console.error('Logout error:', err);
+        }
         window.location.href = '/login.html';
       }
     });

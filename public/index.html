@@ -1,64 +1,186 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SiniNgobrol - Brainstorming Socrates</title>
+  <title>SiniNgobrol - Brainstorming Tool</title>
   <link rel="stylesheet" href="/css/win98.css">
   <link rel="stylesheet" href="/css/app.css">
 </head>
+
 <body>
+
+  <!-- Win98 Retro Pixel Art SVG Symbols -->
+  <svg style="display: none;">
+    <!-- Folder Icon -->
+    <symbol id="icon-folder" viewBox="0 0 16 16">
+      <path d="M1 3h5l2 2h7v9H1z" fill="#E6AC00" />
+      <path d="M2 5h12v7H2z" fill="#FFCC00" />
+      <path d="M1 3h5l2 2h7v1H1z" fill="#FFF099" />
+      <path d="M1 12h14v1H1z" fill="#997300" />
+    </symbol>
+
+    <!-- New Doc / New Discussion Icon -->
+    <symbol id="icon-new-doc" viewBox="0 0 16 16">
+      <path d="M3 1h7l4 4v10H3z" fill="#FFFFFF" />
+      <path d="M3 1h7v4h4v10H3z" fill="none" stroke="#000000" stroke-width="1" />
+      <path d="M10 1l4 4h-4z" fill="#DFDFDF" />
+      <path d="M6 7h4v2H6zM8 5v6H7V5z" fill="#008000" />
+    </symbol>
+
+    <!-- Floppy Disk (Export) Icon -->
+    <symbol id="icon-floppy" viewBox="0 0 16 16">
+      <path d="M2 1h12v14H2z" fill="#000080" />
+      <path d="M4 1h8v5H4z" fill="#FFFFFF" />
+      <path d="M9 2h2v3H9z" fill="#000080" />
+      <path d="M4 9h8v6H4z" fill="#C0C0C0" />
+      <path d="M6 10h4v4H6z" fill="#000080" />
+    </symbol>
+
+    <!-- Lightbulb (Ide) Icon -->
+    <symbol id="icon-bulb" viewBox="0 0 16 16">
+      <path d="M6 2h4v1H6zM5 3h6v2H5zM4 5h8v4H4zM5 9h6v2H5z" fill="#FFD700" />
+      <path d="M6 11h4v2H6z" fill="#808080" />
+      <path d="M7 13h2v2H7z" fill="#C0C0C0" />
+      <path d="M6 5h1v3H6z" fill="#FFFFFF" />
+    </symbol>
+
+    <!-- Help Icon -->
+    <symbol id="icon-help" viewBox="0 0 16 16">
+      <path d="M2 2h12v12H2z" fill="#008080" />
+      <path d="M3 3h10v10H3z" fill="#000080" />
+      <path d="M6 4h4v1H6zM9 5h2v3H9zM7 7h2v2H7zM7 10h2v2H7z" fill="#FFFFFF" />
+    </symbol>
+
+    <!-- Logout / Exit Icon -->
+    <symbol id="icon-logout" viewBox="0 0 16 16">
+      <path d="M2 1h7v14H2z" fill="#800000" />
+      <path d="M3 2h5v12H3z" fill="#CC0000" />
+      <path d="M7 7h2v2H7z" fill="#FFD700" />
+      <path d="M10 7h4v2h-4z" fill="#000000" />
+      <path d="M12 5l3 3-3 3z" fill="#000000" />
+    </symbol>
+
+    <!-- Trash / Delete Icon -->
+    <symbol id="icon-trash" viewBox="0 0 16 16">
+      <path d="M5 2h6v1H5z" fill="#808080" />
+      <path d="M3 3h10v2H3z" fill="#C0C0C0" />
+      <path d="M4 5h8v10H4z" fill="#FFFFFF" />
+      <path d="M4 5h8v10H4z" fill="none" stroke="#808080" stroke-width="1" />
+      <path d="M6 7h1v6H6zM9 7h1v6H9z" fill="#000080" />
+    </symbol>
+
+    <!-- Link / Ref Icon -->
+    <symbol id="icon-link" viewBox="0 0 16 16">
+      <path d="M3 8h4v2H3zM9 6h4v2H9z" fill="#000080" />
+      <path d="M5 5h4v2H5zM7 9h4v2H7z" fill="#0000FF" />
+    </symbol>
+
+    <!-- Question Icon -->
+    <symbol id="icon-question" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="7" fill="#CC0000" />
+      <path d="M6 4h4v1H6zM9 5h2v3H9zM7 7h2v2H7zM7 10h2v2H7z" fill="#FFFFFF" />
+    </symbol>
+
+    <!-- Checkmark Icon -->
+    <symbol id="icon-check" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="7" fill="#008000" />
+      <path d="M4 8l3 3 5-5" fill="none" stroke="#FFFFFF" stroke-width="2" />
+    </symbol>
+
+    <!-- Info Icon -->
+    <symbol id="icon-info" viewBox="0 0 16 16">
+      <circle cx="8" cy="8" r="7" fill="#000080" />
+      <path d="M7 4h2v2H7zM7 7h2v5H7z" fill="#FFFFFF" />
+    </symbol>
+
+    <!-- Warning Icon -->
+    <symbol id="icon-warning" viewBox="0 0 16 16">
+      <path d="M8 1l7 14H1z" fill="#FFCC00" />
+      <path d="M8 1l7 14H1z" fill="none" stroke="#000000" stroke-width="1" />
+      <path d="M7 5h2v5H7zM7 11h2v2H7z" fill="#000000" />
+    <!-- Search Icon -->
+    <symbol id="icon-search" viewBox="0 0 16 16">
+      <circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#000080" stroke-width="2" />
+      <path d="M10 10l4.5 4.5" stroke="#000080" stroke-width="2" stroke-linecap="square" />
+    </symbol>
+  </svg>
 
   <!-- Main Win98 Window Shell -->
   <div class="win98-window" id="app-window">
-    
+
     <!-- Title Bar -->
     <div class="win98-titlebar">
       <div class="win98-titlebar-text">
         <span style="background:#C0C0C0; color:#000080; padding:0 3px; font-weight:bold; font-size:9px;">SN</span>
-        <span>SiniNgobrol - Brainstorming Socrates</span>
+        <span>SiniNgobrol - Brainstorming Tool</span>
       </div>
       <div class="win98-titlebar-controls">
-        <button class="win98-btn-titlebar">_</button>
-        <button class="win98-btn-titlebar">□</button>
-        <button class="win98-btn-titlebar" id="btn-logout" title="Keluar">✕</button>
+        <button class="win98-btn-titlebar" id="btn-logout" title="Keluar dari Aplikasi"
+          style="width: auto; padding: 0 6px; font-size: 10px; cursor: pointer; display: flex; align-items: center; gap: 4px;">
+          <svg class="win98-icon">
+            <use href="#icon-logout" />
+          </svg> Keluar
+        </button>
       </div>
-    </div>
-
-    <!-- Menu Bar -->
-    <div class="win98-menubar">
-      <span class="win98-menu-item"><u>F</u>ile</span>
-      <span class="win98-menu-item"><u>E</u>dit</span>
-      <span class="win98-menu-item"><u>V</u>iew</span>
-      <span class="win98-menu-item"><u>T</u>ools</span>
-      <span class="win98-menu-item" id="btn-help"><u>H</u>elp</span>
     </div>
 
     <!-- Toolbar -->
     <div class="win98-toolbar">
-      <button class="win98-btn" id="btn-new-discussion">📝 + Diskusi Baru</button>
-      <button class="win98-btn" id="btn-export">📤 Export</button>
-      <button class="win98-btn" id="btn-ide-final">💡 Ide Final</button>
+      <button class="win98-btn" id="btn-new-discussion">
+        <svg class="win98-icon">
+          <use href="#icon-new-doc" />
+        </svg> + Diskusi Baru
+      </button>
+      <button class="win98-btn" id="btn-export">
+        <svg class="win98-icon">
+          <use href="#icon-floppy" />
+        </svg> Export
+      </button>
+      <button class="win98-btn" id="btn-ide-final">
+        <svg class="win98-icon">
+          <use href="#icon-bulb" />
+        </svg> Ide Final
+      </button>
+      <button class="win98-btn" id="btn-help">
+        <svg class="win98-icon">
+          <use href="#icon-help" />
+        </svg> Bantuan
+      </button>
     </div>
 
     <!-- Main Workspace Content -->
     <div class="main-content">
-      
+
       <!-- Left Sidebar: Daftar Diskusi -->
       <aside class="sidebar">
         <div class="sidebar-header">Daftar Diskusi</div>
+        <div style="padding: 2px 0; position: relative; display: flex; align-items: center;">
+          <svg class="win98-icon" style="position: absolute; left: 5px; width: 12px; height: 12px; pointer-events: none;"><use href="#icon-search"/></svg>
+          <input type="text" id="sidebar-search-input" class="win98-input" placeholder="Cari diskusi..."
+            style="width: 100%; font-size: 10px; padding: 3px 6px 3px 20px;">
+        </div>
         <div class="discussion-list-container win98-sunken" id="discussion-list">
           <!-- Loaded dynamically by sidebar.js -->
         </div>
         <div class="sidebar-actions">
-          <button class="win98-btn" id="btn-sidebar-new">+ Diskusi Baru</button>
-          <button class="win98-btn" id="btn-sidebar-delete">🗑 Hapus</button>
+          <button class="win98-btn" id="btn-sidebar-new">
+            <svg class="win98-icon">
+              <use href="#icon-new-doc" />
+            </svg> Baru
+          </button>
+          <button class="win98-btn" id="btn-sidebar-delete">
+            <svg class="win98-icon">
+              <use href="#icon-trash" />
+            </svg> Hapus
+          </button>
         </div>
       </aside>
 
       <!-- Right Discussion Panel -->
       <main class="discussion-panel">
-        
+
         <!-- Header -->
         <div class="discussion-panel-header">
           <div class="discussion-title-display win98-sunken" id="discussion-header-title">
@@ -91,7 +213,7 @@
 
         <!-- Bottom Input Area -->
         <div class="input-area">
-          
+
           <!-- Reply Target Preview Bar (WhatsApp style) -->
           <div class="reply-target-bar" id="reply-target-bar" style="display: none;">
             <span class="reply-target-text" id="reply-target-text">Replying to: -</span>
@@ -100,20 +222,25 @@
 
           <div class="input-row">
             <!-- Mode Selector -->
-            <div class="win98-radio-group" style="display: flex; flex-direction: column; justify-content: center; gap: 4px;">
+            <div class="win98-radio-group"
+              style="display: flex; flex-direction: column; justify-content: center; gap: 4px;">
               <label class="win98-radio-label" title="Shortcut: Alt+T">
-                <input type="radio" name="input-mode" id="mode-tanya" value="tanya"> Tanya <span style="font-size: 8px; color: #666;">(Alt+T)</span>
+                <input type="radio" name="input-mode" id="mode-tanya" value="tanya"> Tanya <span
+                  style="font-size: 8px; color: #666;">(Alt+T)</span>
               </label>
               <label class="win98-radio-label" title="Shortcut: Alt+J">
-                <input type="radio" name="input-mode" id="mode-jawab" value="jawab" checked> Jawab <span style="font-size: 8px; color: #666;">(Alt+J)</span>
+                <input type="radio" name="input-mode" id="mode-jawab" value="jawab" checked> Jawab <span
+                  style="font-size: 8px; color: #666;">(Alt+J)</span>
               </label>
             </div>
 
             <!-- Message Text Area -->
-            <textarea id="input-message" class="win98-input" rows="2" placeholder="Tulis jawaban kamu di sini... (tanpa reply akan jadi Ide)"></textarea>
-            
+            <textarea id="input-message" class="win98-input" rows="2"
+              placeholder="Tulis jawaban kamu di sini... (tanpa reply akan jadi Ide)"></textarea>
+
             <!-- Send Button -->
-            <button class="win98-btn default" id="btn-send">Kirim<br><span style="font-size: 8px; font-weight: normal;">(Enter)</span></button>
+            <button class="win98-btn default" id="btn-send">Kirim<br><span
+                style="font-size: 8px; font-weight: normal;">(Enter)</span></button>
           </div>
 
 
@@ -138,8 +265,12 @@
   <div class="win98-modal-overlay" id="modal-new-discussion" style="display: none;">
     <div class="win98-window" style="width: 320px;">
       <div class="win98-titlebar">
-        <div class="win98-titlebar-text">📝 Diskusi Baru</div>
-        <button class="win98-btn-titlebar" class="modal-close-btn">✕</button>
+        <div class="win98-titlebar-text" style="display: flex; align-items: center; gap: 4px;">
+          <svg class="win98-icon">
+            <use href="#icon-new-doc" />
+          </svg> Diskusi Baru
+        </div>
+        <button class="win98-btn-titlebar modal-close-btn">✕</button>
       </div>
       <div class="win98-modal-body">
         <label for="input-discussion-title" style="font-weight: bold;">Judul Diskusi:</label>
@@ -156,13 +287,18 @@
   <div class="win98-modal-overlay" id="modal-add-ref" style="display: none;">
     <div class="win98-window" style="width: 360px;">
       <div class="win98-titlebar">
-        <div class="win98-titlebar-text">🔗 Tambah Referensi Link</div>
-        <button class="win98-btn-titlebar" class="modal-close-btn">✕</button>
+        <div class="win98-titlebar-text" style="display: flex; align-items: center; gap: 4px;">
+          <svg class="win98-icon">
+            <use href="#icon-link" />
+          </svg> Tambah Referensi Link
+        </div>
+        <button class="win98-btn-titlebar modal-close-btn">✕</button>
       </div>
       <div class="win98-modal-body">
         <label for="input-ref-url" style="font-weight: bold;">URL Referensi:</label>
-        <input type="text" id="input-ref-url" class="win98-input" placeholder="https://refactoring.guru/design-patterns">
-        
+        <input type="text" id="input-ref-url" class="win98-input"
+          placeholder="https://refactoring.guru/design-patterns">
+
         <label for="input-ref-title" style="font-weight: bold; margin-top: 6px;">Judul / Deskripsi (Opsional):</label>
         <input type="text" id="input-ref-title" class="win98-input" placeholder="Contoh: Refactoring Guru">
 
@@ -178,8 +314,12 @@
   <div class="win98-modal-overlay" id="modal-export" style="display: none;">
     <div class="win98-window" style="width: 320px;">
       <div class="win98-titlebar">
-        <div class="win98-titlebar-text">📤 Export Hasil Diskusi</div>
-        <button class="win98-btn-titlebar" class="modal-close-btn">✕</button>
+        <div class="win98-titlebar-text" style="display: flex; align-items: center; gap: 4px;">
+          <svg class="win98-icon">
+            <use href="#icon-floppy" />
+          </svg> Export Hasil Diskusi
+        </div>
+        <button class="win98-btn-titlebar modal-close-btn">✕</button>
       </div>
       <div class="win98-modal-body">
         <p style="font-weight: bold; margin-bottom: 6px;">Pilih Format Export:</p>
@@ -206,20 +346,57 @@
     <div class="win98-window" style="width: 320px;">
       <div class="win98-titlebar">
         <div class="win98-titlebar-text" id="modal-alert-title">SiniNgobrol - Informasi</div>
-        <button class="win98-btn-titlebar" id="modal-alert-close-top">✕</button>
+        <button class="win98-btn-titlebar modal-close-btn" id="modal-alert-close-top">✕</button>
       </div>
       <div class="win98-modal-body">
         <div style="display: flex; gap: 12px; align-items: center;">
-          <div style="font-size: 28px;" id="modal-alert-icon">ℹ️</div>
+          <div id="modal-alert-icon" style="display: flex; align-items: center;">
+            <svg class="win98-icon" style="width: 28px; height: 28px;">
+              <use href="#icon-info" />
+            </svg>
+          </div>
           <div id="modal-alert-msg" style="font-size: 11px; flex: 1;">(Fitur ini belum dibuat)</div>
         </div>
         <div style="display: flex; justify-content: flex-end; margin-top: 12px;">
-          <button class="win98-btn default" id="modal-btn-alert-ok" style="width: 70px;">OK</button>
+          <button class="win98-btn default modal-close-btn" id="modal-btn-alert-ok" style="width: 70px;">OK</button>
         </div>
       </div>
     </div>
   </div>
 
+  <!-- Modal: Confirm Dialog (Retro Win98 Dialog) -->
+  <div class="win98-modal-overlay" id="modal-confirm" style="display: none;">
+    <div class="win98-window" style="width: 320px;">
+      <div class="win98-titlebar">
+        <div class="win98-titlebar-text" id="modal-confirm-title">SiniNgobrol - Konfirmasi</div>
+        <button class="win98-btn-titlebar modal-close-btn" id="modal-confirm-close-top">✕</button>
+      </div>
+      <div class="win98-modal-body">
+        <div style="display: flex; gap: 14px; align-items: center; padding: 4px 0;">
+          <div id="modal-confirm-icon" style="display: flex; align-items: center;">
+            <svg class="win98-icon" style="width: 28px; height: 28px;">
+              <use href="#icon-warning" />
+            </svg>
+          </div>
+          <div id="modal-confirm-msg" style="font-size: 11px; flex: 1; line-height: 1.4;">Apakah Anda yakin?</div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
+          <button class="win98-btn default" id="modal-confirm-btn-yes" style="min-width: 65px;">Ya</button>
+          <button class="win98-btn" id="modal-confirm-btn-no" style="min-width: 65px;">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Win98 Retro Toast Notification -->
+  <div id="win98-toast">
+    <svg class="win98-icon" id="toast-icon">
+      <use href="#icon-info" />
+    </svg>
+    <span id="toast-message">Notifikasi</span>
+  </div>
+
   <script type="module" src="/js/app.js"></script>
 </body>
+
 </html>

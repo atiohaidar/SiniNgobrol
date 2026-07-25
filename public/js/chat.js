@@ -279,6 +279,32 @@ export class ChatManager {
     }
   }
 
+  async deleteMessage(msgId) {
+    if (!this.currentDiscussion || !msgId) return;
+
+    const msg = this.messages ? this.messages.find((m) => m.id === msgId) : null;
+    const textSnippet = msg ? msg.content.substring(0, 30) : '';
+
+    const confirmDel = window.showConfirm
+      ? await window.showConfirm(`Apakah Anda yakin ingin menghapus pesan: <b>"${escapeHtml(textSnippet)}..."</b>?`, 'SiniNgobrol - Hapus Pesan', 'icon-trash')
+      : confirm('Hapus pesan ini?');
+
+    if (!confirmDel) return;
+
+    try {
+      await api.deleteMessage(this.currentDiscussion.id, msgId);
+      if (window.showToast) {
+        window.showToast('Pesan berhasil dihapus', 'icon-trash');
+      }
+      if (this.replyTarget && this.replyTarget.id === msgId) {
+        this.clearReplyTarget();
+      }
+      await this.loadMessages();
+    } catch (err) {
+      this.showAlert('Gagal menghapus pesan: ' + err.message);
+    }
+  }
+
   // Export Modal Handlers
   openExportModal() {
     if (!this.currentDiscussion) {
@@ -304,12 +330,19 @@ export class ChatManager {
       try {
         const textMd = await (await fetch(api.getExportUrl(this.currentDiscussion.id, 'md'))).text();
         await navigator.clipboard.writeText(textMd);
-        this.showAlert('Konten diskusi berhasil di-copy ke clipboard! Siap dipaste ke AI.');
+        if (window.showToast) {
+          window.showToast('Konten diskusi berhasil disalin ke clipboard!', 'icon-floppy');
+        } else {
+          this.showAlert('Konten diskusi berhasil di-copy ke clipboard! Siap dipaste ke AI.');
+        }
       } catch (err) {
         this.showAlert('Gagal copy: ' + err.message);
       }
     } else {
       window.open(api.getExportUrl(this.currentDiscussion.id, format), '_blank');
+      if (window.showToast) {
+        window.showToast(`Export .${format} sedang di-download...`, 'icon-floppy');
+      }
     }
   }
 
@@ -340,6 +373,9 @@ export class ChatManager {
     try {
       await api.addReference(this.activeRefMsgId, url, title || undefined);
       this.closeRefModal();
+      if (window.showToast) {
+        window.showToast('Referensi link berhasil ditambahkan!', 'icon-link');
+      }
       await this.loadMessages();
     } catch (err) {
       this.showAlert('Gagal menambah referensi: ' + err.message);
@@ -390,11 +426,20 @@ export class ChatManager {
           const isUnanswered = !msg.answers_count || msg.answers_count === 0;
           return `
             <div class="msg-bubble msg-question ${isUnanswered ? 'unanswered' : ''}" data-msg-id="${msg.id}">
-              <div class="msg-header-tag">
-                ❓ PERTANYAAN ${isUnanswered ? '<span style="color:#CC0000;">(Belum Dijawab)</span>' : '✅'}
+              <div class="msg-header-tag" style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                <div style="display: flex; align-items: center; gap: 4px;">
+                  <svg class="win98-icon"><use href="#icon-question"/></svg>
+                  <span>PERTANYAAN</span>
+                  ${isUnanswered ? '<span style="color:#CC0000; font-weight:bold;">(Belum Dijawab)</span>' : '<svg class="win98-icon"><use href="#icon-check"/></svg>'}
+                </div>
+                <button class="msg-delete-btn" data-action="delete-msg" data-msg-id="${msg.id}" title="Hapus Pesan">
+                  <svg class="win98-icon" style="width: 12px; height: 12px;"><use href="#icon-trash"/></svg>
+                </button>
               </div>
               <div class="msg-content">${escapeHtml(msg.content)}</div>
-              <div style="font-size: 8px; color: #000080; margin-top: 2px;">💬 Klik untuk jawab / reply</div>
+              <div style="font-size: 8px; color: #000080; margin-top: 2px; display: flex; align-items: center; gap: 3px;">
+                <svg class="win98-icon" style="width: 12px; height: 12px;"><use href="#icon-new-doc"/></svg> Klik untuk jawab / reply
+              </div>
               <div class="msg-time">${timeStr}</div>
             </div>
           `;
@@ -411,13 +456,21 @@ export class ChatManager {
                   ? `<div class="reply-quote-box">RE: "${escapeHtml(msg.reply_to_content)}"</div>`
                   : ''
               }
-              <div class="msg-header-tag" style="color: #404040;">💡 JAWABAN</div>
+              <div class="msg-header-tag" style="color: #404040; display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+                <div style="display: flex; align-items: center; gap: 4px;">
+                  <svg class="win98-icon"><use href="#icon-bulb"/></svg>
+                  <span>JAWABAN</span>
+                </div>
+                <button class="msg-delete-btn" data-action="delete-msg" data-msg-id="${msg.id}" title="Hapus Pesan">
+                  <svg class="win98-icon" style="width: 12px; height: 12px;"><use href="#icon-trash"/></svg>
+                </button>
+              </div>
               <div class="msg-content">${escapeHtml(msg.content)}</div>
 
               <!-- References Section -->
               <div class="msg-references-container">
-                <button class="ref-toggle-btn" data-action="toggle-refs" data-msg-id="${msg.id}">
-                  🔗 Referensi (${refCount})
+                <button class="ref-toggle-btn" data-action="toggle-refs" data-msg-id="${msg.id}" style="display: inline-flex; align-items: center; gap: 4px;">
+                  <svg class="win98-icon"><use href="#icon-link"/></svg> Referensi (${refCount})
                 </button>
                 <div class="ref-list" id="ref-list-${msg.id}" style="display: none;">
                   ${
@@ -450,7 +503,15 @@ export class ChatManager {
         // Idea bubble
         return `
           <div class="msg-bubble msg-idea" data-msg-id="${msg.id}">
-            <div class="msg-header-tag">💡 IDE / CATATAN</div>
+            <div class="msg-header-tag" style="display: flex; align-items: center; justify-content: space-between; gap: 4px;">
+              <div style="display: flex; align-items: center; gap: 4px;">
+                <svg class="win98-icon"><use href="#icon-bulb"/></svg>
+                <span>IDE / CATATAN</span>
+              </div>
+              <button class="msg-delete-btn" data-action="delete-msg" data-msg-id="${msg.id}" title="Hapus Pesan">
+                <svg class="win98-icon" style="width: 12px; height: 12px;"><use href="#icon-trash"/></svg>
+              </button>
+            </div>
             <div class="msg-content">${escapeHtml(msg.content)}</div>
             <div class="msg-time">${timeStr}</div>
           </div>
@@ -460,11 +521,24 @@ export class ChatManager {
 
     // Attach event listeners
     this.chatContainerEl.querySelectorAll('.msg-question').forEach((el) => {
-      el.addEventListener('click', () => {
+      el.addEventListener('click', (e) => {
+        // Prevent reply target trigger if clicking delete button
+        if (e.target.closest('[data-action="delete-msg"]')) return;
         const msgId = el.getAttribute('data-msg-id');
         const questionMsg = this.messages.find((m) => m.id === msgId);
         if (questionMsg) {
           this.setReplyTarget(questionMsg);
+        }
+      });
+    });
+
+    // Message delete buttons
+    this.chatContainerEl.querySelectorAll('[data-action="delete-msg"]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const msgId = btn.getAttribute('data-msg-id');
+        if (msgId) {
+          this.deleteMessage(msgId);
         }
       });
     });
@@ -493,7 +567,10 @@ export class ChatManager {
       span.addEventListener('click', async (e) => {
         e.stopPropagation();
         const refId = span.getAttribute('data-ref-id');
-        if (!confirm('Hapus referensi ini?')) return;
+        const confirmDelete = window.showConfirm
+          ? await window.showConfirm('Apakah Anda yakin ingin menghapus referensi link ini?', 'SiniNgobrol - Hapus Referensi', 'icon-trash')
+          : confirm('Hapus referensi ini?');
+        if (!confirmDelete) return;
 
         try {
           await api.deleteReference(refId);
