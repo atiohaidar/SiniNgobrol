@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiniNgobrol - Login</title>
+  <link rel="stylesheet" href="/css/win98.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+  <div class="win98-window" style="width: 340px;">
+    <div class="win98-titlebar">
+      <div class="win98-titlebar-text">
+        <span style="background:#C0C0C0; color:#000080; padding:0 3px; font-weight:bold; font-size:9px;">SN</span>
+        <span>SiniNgobrol - Masuk Sistem</span>
+      </div>
+      <div class="win98-titlebar-controls">
+        <button class="win98-btn-titlebar">?</button>
+      </div>
+    </div>
+
+    <form id="login-form" class="win98-modal-body">
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <div style="font-size: 32px;">🔑</div>
+        <div>
+          <div style="font-weight: bold; margin-bottom: 4px;">Selamat Datang!</div>
+          <div style="color: #666; font-size: 10px;">Masukkan username & password untuk mengakses diskusi.</div>
+        </div>
+      </div>
+
+      <div id="auth-error" style="display: none; background: #FFE0E0; border: 1px solid #CC0000; color: #CC0000; padding: 4px 6px; font-size: 10px;"></div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <label for="username" style="font-weight: bold;">Username:</label>
+        <input type="text" id="username" class="win98-input" required autofocus autocomplete="username">
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 4px;">
+        <label for="password" style="font-weight: bold;">Password:</label>
+        <input type="password" id="password" class="win98-input" required autocomplete="current-password">
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px;">
+        <a href="/register.html" style="color: #0000FF; text-decoration: underline; font-size: 10px;">Daftar Akun Baru</a>
+        <button type="submit" class="win98-btn default" style="width: 80px; font-weight: bold;">Masuk</button>
+      </div>
+    </form>
+
+    <div class="win98-statusbar">
+      <div class="win98-status-segment" style="flex: 1;">SiniNgobrol v1.0 — Socrates Brainstorming</div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,518 @@
+import { api } from './api.js';
+
+export class ChatManager {
+  constructor(onStatsUpdate) {
+    this.currentDiscussion = null;
+    this.messages = [];
+    this.currentFilter = 'all';
+    this.currentMode = 'jawab'; // 'tanya' or 'jawab'
+    this.replyTarget = null; // { id, content } or null
+    this.onStatsUpdate = onStatsUpdate;
+
+    this.activeRefMsgId = null; // Stores message ID when adding reference
+
+    // DOM Elements
+    this.chatContainerEl = document.getElementById('chat-container');
+    this.headerTitleEl = document.getElementById('discussion-header-title');
+    this.headerDateEl = document.getElementById('discussion-header-date');
+
+    // Filter radios
+    this.filterAllEl = document.getElementById('filter-all');
+    this.filterAnsweredEl = document.getElementById('filter-answered');
+    this.filterUnansweredEl = document.getElementById('filter-unanswered');
+    this.filterStatsEl = document.getElementById('filter-stats-text');
+
+    // Input & Mode
+    this.radioTanyaEl = document.getElementById('mode-tanya');
+    this.radioJawabEl = document.getElementById('mode-jawab');
+    this.inputMessageEl = document.getElementById('input-message');
+    this.sendBtnEl = document.getElementById('btn-send');
+    this.replyTargetBarEl = document.getElementById('reply-target-bar');
+    this.replyTargetTextEl = document.getElementById('reply-target-text');
+    this.cancelReplyBtnEl = document.getElementById('btn-cancel-reply');
+
+    // Action buttons
+    this.exportBtnEl = document.getElementById('btn-export');
+    this.ideFinalBtnEl = document.getElementById('btn-ide-final');
+
+    // Modals
+    this.modalRefEl = document.getElementById('modal-add-ref');
+    this.inputRefUrlEl = document.getElementById('input-ref-url');
+    this.inputRefTitleEl = document.getElementById('input-ref-title');
+    this.btnConfirmRefEl = document.getElementById('modal-btn-confirm-ref');
+    this.btnCancelRefEl = document.getElementById('modal-btn-cancel-ref');
+
+    this.modalExportEl = document.getElementById('modal-export');
+    this.btnConfirmExportEl = document.getElementById('modal-btn-confirm-export');
+    this.btnCancelExportEl = document.getElementById('modal-btn-cancel-export');
+
+    this.modalAlertEl = document.getElementById('modal-alert');
+    this.modalAlertMsgEl = document.getElementById('modal-alert-msg');
+    this.btnAlertOkEl = document.getElementById('modal-btn-alert-ok');
+    this.btnAlertTopCloseEl = document.getElementById('modal-alert-close-top');
+
+    this.initEvents();
+  }
+
+  initEvents() {
+    // Mode switcher
+    if (this.radioTanyaEl) {
+      this.radioTanyaEl.addEventListener('change', () => {
+        if (this.radioTanyaEl.checked) this.setMode('tanya');
+      });
+    }
+
+    if (this.radioJawabEl) {
+      this.radioJawabEl.addEventListener('change', () => {
+        if (this.radioJawabEl.checked) this.setMode('jawab');
+      });
+    }
+
+    // Cancel reply
+    if (this.cancelReplyBtnEl) {
+      this.cancelReplyBtnEl.addEventListener('click', () => this.clearReplyTarget());
+    }
+
+    // Filter radios
+    [this.filterAllEl, this.filterAnsweredEl, this.filterUnansweredEl].forEach((radio) => {
+      if (radio) {
+        radio.addEventListener('change', () => {
+          if (this.filterAllEl && this.filterAllEl.checked) this.currentFilter = 'all';
+          if (this.filterAnsweredEl && this.filterAnsweredEl.checked) this.currentFilter = 'answered';
+          if (this.filterUnansweredEl && this.filterUnansweredEl.checked) this.currentFilter = 'unanswered';
+          this.loadMessages();
+        });
+      }
+    });
+
+    // Keyboard shortcuts: Alt+T for Mode Tanya, Alt+J for Mode Jawab
+    window.addEventListener('keydown', (e) => {
+      // Ignore shortcut when typing in input fields inside modals
+      if (e.target && e.target.tagName === 'INPUT' && e.target.closest('.win98-modal-overlay')) {
+        return;
+      }
+      if (e.altKey && (e.key === 't' || e.key === 'T')) {
+        e.preventDefault();
+        this.setMode('tanya');
+        if (this.inputMessageEl) this.inputMessageEl.focus();
+      } else if (e.altKey && (e.key === 'j' || e.key === 'J')) {
+        e.preventDefault();
+        this.setMode('jawab');
+        if (this.inputMessageEl) this.inputMessageEl.focus();
+      }
+    });
+
+    // Send message
+    if (this.sendBtnEl) {
+      this.sendBtnEl.addEventListener('click', () => this.handleSendMessage());
+    }
+
+    if (this.inputMessageEl) {
+      this.inputMessageEl.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          this.handleSendMessage();
+        } else if (e.key === 'Escape') {
+          this.clearReplyTarget();
+        }
+      });
+    }
+
+
+    // Export button
+    if (this.exportBtnEl) {
+      this.exportBtnEl.addEventListener('click', () => this.openExportModal());
+    }
+
+    if (this.btnCancelExportEl) {
+      this.btnCancelExportEl.addEventListener('click', () => this.closeExportModal());
+    }
+
+    if (this.btnConfirmExportEl) {
+      this.btnConfirmExportEl.addEventListener('click', () => this.submitExportModal());
+    }
+
+    // Ide Final button (shows Win98 alert modal per user decision)
+    if (this.ideFinalBtnEl) {
+      this.ideFinalBtnEl.addEventListener('click', () => {
+        this.showAlert('(Fitur ini belum dibuat)');
+      });
+    }
+
+    // Reference Modal events
+    if (this.btnCancelRefEl) {
+      this.btnCancelRefEl.addEventListener('click', () => this.closeRefModal());
+    }
+
+    if (this.btnConfirmRefEl) {
+      this.btnConfirmRefEl.addEventListener('click', () => this.submitRefModal());
+    }
+
+    // Alert Modal events
+    const closeAlert = () => this.closeAlert();
+    if (this.btnAlertOkEl) this.btnAlertOkEl.addEventListener('click', closeAlert);
+    if (this.btnAlertTopCloseEl) this.btnAlertTopCloseEl.addEventListener('click', closeAlert);
+  }
+
+  showAlert(msg) {
+    if (this.modalAlertEl && this.modalAlertMsgEl) {
+      this.modalAlertMsgEl.textContent = msg;
+      this.modalAlertEl.style.display = 'flex';
+    } else {
+      alert(msg);
+    }
+  }
+
+  closeAlert() {
+    if (this.modalAlertEl) {
+      this.modalAlertEl.style.display = 'none';
+    }
+  }
+
+  setMode(mode) {
+    this.currentMode = mode;
+    if (mode === 'tanya') {
+      this.inputMessageEl.placeholder = 'Tulis pertanyaan kamu di sini...';
+      this.clearReplyTarget();
+      if (this.radioTanyaEl) this.radioTanyaEl.checked = true;
+    } else {
+      this.inputMessageEl.placeholder = this.replyTarget
+        ? `Tulis jawaban untuk "${this.replyTarget.content.substring(0, 20)}..."`
+        : 'Tulis jawaban kamu di sini... (tanpa reply akan jadi Ide)';
+      if (this.radioJawabEl) this.radioJawabEl.checked = true;
+    }
+    this.updateStats();
+  }
+
+  setReplyTarget(questionMsg) {
+    this.replyTarget = {
+      id: questionMsg.id,
+      content: questionMsg.content,
+    };
+    this.setMode('jawab');
+
+    if (this.replyTargetBarEl && this.replyTargetTextEl) {
+      this.replyTargetTextEl.textContent = `Replying to: "${questionMsg.content}"`;
+      this.replyTargetBarEl.style.display = 'flex';
+    }
+    this.inputMessageEl.focus();
+  }
+
+  clearReplyTarget() {
+    this.replyTarget = null;
+    if (this.replyTargetBarEl) {
+      this.replyTargetBarEl.style.display = 'none';
+    }
+    if (this.currentMode === 'jawab') {
+      this.inputMessageEl.placeholder = 'Tulis jawaban kamu di sini... (tanpa reply akan jadi Ide)';
+    }
+  }
+
+  async setDiscussion(discussion) {
+    this.currentDiscussion = discussion;
+    this.clearReplyTarget();
+
+    if (!discussion) {
+      if (this.headerTitleEl) this.headerTitleEl.textContent = 'Pilih diskusi di samping';
+      if (this.headerDateEl) this.headerDateEl.textContent = '';
+      if (this.chatContainerEl) {
+        this.chatContainerEl.innerHTML = `
+          <div style="margin: auto; text-align: center; color: #808080;">
+            <h3>SiniNgobrol</h3>
+            <p>Pilih atau buat diskusi baru untuk mulai brainstorming.</p>
+          </div>
+        `;
+      }
+      return;
+    }
+
+    if (this.headerTitleEl) this.headerTitleEl.textContent = discussion.title;
+    if (this.headerDateEl) {
+      const dStr = new Date(discussion.created_at).toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      });
+      this.headerDateEl.textContent = `Dibuat: ${dStr}`;
+    }
+
+    await this.loadMessages();
+  }
+
+  async loadMessages() {
+    if (!this.currentDiscussion) return;
+
+    try {
+      this.messages = await api.getMessages(this.currentDiscussion.id, this.currentFilter);
+      this.renderChat();
+      this.updateStats();
+    } catch (err) {
+      console.error('Failed to load messages:', err);
+    }
+  }
+
+  async handleSendMessage() {
+    if (!this.currentDiscussion) {
+      this.showAlert('Pilih diskusi terlebih dahulu.');
+      return;
+    }
+
+    const content = this.inputMessageEl.value.trim();
+    if (!content) return;
+
+    const payload = {
+      mode: this.currentMode,
+      content,
+      reply_to_id: this.replyTarget ? this.replyTarget.id : null,
+    };
+
+    try {
+      this.sendBtnEl.disabled = true;
+      await api.sendMessage(this.currentDiscussion.id, payload);
+      this.inputMessageEl.value = '';
+      this.clearReplyTarget();
+      await this.loadMessages();
+    } catch (err) {
+      this.showAlert('Gagal mengirim pesan: ' + err.message);
+    } finally {
+      this.sendBtnEl.disabled = false;
+    }
+  }
+
+  // Export Modal Handlers
+  openExportModal() {
+    if (!this.currentDiscussion) {
+      this.showAlert('Pilih diskusi terlebih dahulu.');
+      return;
+    }
+    if (this.modalExportEl) this.modalExportEl.style.display = 'flex';
+  }
+
+  closeExportModal() {
+    if (this.modalExportEl) this.modalExportEl.style.display = 'none';
+  }
+
+  async submitExportModal() {
+    if (!this.currentDiscussion) return;
+
+    const selectedRadio = document.querySelector('input[name="export-format"]:checked');
+    const format = selectedRadio ? selectedRadio.value : 'md';
+
+    this.closeExportModal();
+
+    if (format === 'copy') {
+      try {
+        const textMd = await (await fetch(api.getExportUrl(this.currentDiscussion.id, 'md'))).text();
+        await navigator.clipboard.writeText(textMd);
+        this.showAlert('Konten diskusi berhasil di-copy ke clipboard! Siap dipaste ke AI.');
+      } catch (err) {
+        this.showAlert('Gagal copy: ' + err.message);
+      }
+    } else {
+      window.open(api.getExportUrl(this.currentDiscussion.id, format), '_blank');
+    }
+  }
+
+  // Reference Modal Handlers
+  openRefModal(msgId) {
+    this.activeRefMsgId = msgId;
+    if (this.inputRefUrlEl) this.inputRefUrlEl.value = '';
+    if (this.inputRefTitleEl) this.inputRefTitleEl.value = '';
+    if (this.modalRefEl) this.modalRefEl.style.display = 'flex';
+  }
+
+  closeRefModal() {
+    this.activeRefMsgId = null;
+    if (this.modalRefEl) this.modalRefEl.style.display = 'none';
+  }
+
+  async submitRefModal() {
+    if (!this.activeRefMsgId) return;
+
+    const url = this.inputRefUrlEl ? this.inputRefUrlEl.value.trim() : '';
+    const title = this.inputRefTitleEl ? this.inputRefTitleEl.value.trim() : '';
+
+    if (!url) {
+      this.showAlert('URL referensi wajib diisi.');
+      return;
+    }
+
+    try {
+      await api.addReference(this.activeRefMsgId, url, title || undefined);
+      this.closeRefModal();
+      await this.loadMessages();
+    } catch (err) {
+      this.showAlert('Gagal menambah referensi: ' + err.message);
+    }
+  }
+
+  updateStats() {
+    if (!this.messages) return;
+
+    const questions = this.messages.filter((m) => m.type === 'question');
+    const unanswered = questions.filter((q) => !q.answers_count || q.answers_count === 0);
+
+    if (this.filterStatsEl) {
+      this.filterStatsEl.textContent = `${questions.length} pertanyaan | ${unanswered.length} belum dijawab`;
+    }
+
+    if (this.onStatsUpdate) {
+      this.onStatsUpdate({
+        discussionTitle: this.currentDiscussion ? this.currentDiscussion.title : '-',
+        totalQuestions: questions.length,
+        unansweredQuestions: unanswered.length,
+        mode: this.currentMode,
+      });
+    }
+  }
+
+  renderChat() {
+    if (!this.chatContainerEl) return;
+
+    if (this.messages.length === 0) {
+      this.chatContainerEl.innerHTML = `
+        <div style="margin: auto; text-align: center; color: #808080;">
+          <p>Belum ada pertanyaan atau ide di diskusi ini.</p>
+          <small>Gunakan mode <b>Tanya</b> untuk mengajukan pertanyaan baru, atau mode <b>Jawab</b> untuk nulis ide/jawaban.</small>
+        </div>
+      `;
+      return;
+    }
+
+    this.chatContainerEl.innerHTML = this.messages
+      .map((msg) => {
+        const timeStr = new Date(msg.created_at).toLocaleTimeString('id-ID', {
+          hour: '2-digit',
+          minute: '2-digit',
+        });
+
+        if (msg.type === 'question') {
+          const isUnanswered = !msg.answers_count || msg.answers_count === 0;
+          return `
+            <div class="msg-bubble msg-question ${isUnanswered ? 'unanswered' : ''}" data-msg-id="${msg.id}">
+              <div class="msg-header-tag">
+                ❓ PERTANYAAN ${isUnanswered ? '<span style="color:#CC0000;">(Belum Dijawab)</span>' : '✅'}
+              </div>
+              <div class="msg-content">${escapeHtml(msg.content)}</div>
+              <div style="font-size: 8px; color: #000080; margin-top: 2px;">💬 Klik untuk jawab / reply</div>
+              <div class="msg-time">${timeStr}</div>
+            </div>
+          `;
+        }
+
+        if (msg.type === 'answer') {
+          const hasRefs = msg.references && msg.references.length > 0;
+          const refCount = hasRefs ? msg.references.length : 0;
+
+          return `
+            <div class="msg-bubble msg-answer" data-msg-id="${msg.id}">
+              ${
+                msg.reply_to_content
+                  ? `<div class="reply-quote-box">RE: "${escapeHtml(msg.reply_to_content)}"</div>`
+                  : ''
+              }
+              <div class="msg-header-tag" style="color: #404040;">💡 JAWABAN</div>
+              <div class="msg-content">${escapeHtml(msg.content)}</div>
+
+              <!-- References Section -->
+              <div class="msg-references-container">
+                <button class="ref-toggle-btn" data-action="toggle-refs" data-msg-id="${msg.id}">
+                  🔗 Referensi (${refCount})
+                </button>
+                <div class="ref-list" id="ref-list-${msg.id}" style="display: none;">
+                  ${
+                    hasRefs
+                      ? msg.references
+                          .map(
+                            (ref) => `
+                        <div class="ref-item">
+                          • <a href="${escapeHtml(ref.url)}" target="_blank" class="ref-link">
+                            ${escapeHtml(ref.title || ref.url)}
+                          </a>
+                          <span style="color:#CC0000; cursor:pointer;" data-action="delete-ref" data-ref-id="${ref.id}">[x]</span>
+                        </div>
+                      `
+                          )
+                          .join('')
+                      : '<div style="font-size: 9px; color:#808080;">Belum ada referensi link.</div>'
+                  }
+                  <button class="ref-add-btn" data-action="add-ref" data-msg-id="${msg.id}">
+                    + Tambah Referensi Link
+                  </button>
+                </div>
+              </div>
+
+              <div class="msg-time">${timeStr}</div>
+            </div>
+          `;
+        }
+
+        // Idea bubble
+        return `
+          <div class="msg-bubble msg-idea" data-msg-id="${msg.id}">
+            <div class="msg-header-tag">💡 IDE / CATATAN</div>
+            <div class="msg-content">${escapeHtml(msg.content)}</div>
+            <div class="msg-time">${timeStr}</div>
+          </div>
+        `;
+      })
+      .join('');
+
+    // Attach event listeners
+    this.chatContainerEl.querySelectorAll('.msg-question').forEach((el) => {
+      el.addEventListener('click', () => {
+        const msgId = el.getAttribute('data-msg-id');
+        const questionMsg = this.messages.find((m) => m.id === msgId);
+        if (questionMsg) {
+          this.setReplyTarget(questionMsg);
+        }
+      });
+    });
+
+    // Reference actions (toggle refs & add ref)
+    this.chatContainerEl.querySelectorAll('[data-action="toggle-refs"]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const msgId = btn.getAttribute('data-msg-id');
+        const refListEl = document.getElementById(`ref-list-${msgId}`);
+        if (refListEl) {
+          refListEl.style.display = refListEl.style.display === 'none' ? 'block' : 'none';
+        }
+      });
+    });
+
+    this.chatContainerEl.querySelectorAll('[data-action="add-ref"]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const msgId = btn.getAttribute('data-msg-id');
+        this.openRefModal(msgId);
+      });
+    });
+
+    this.chatContainerEl.querySelectorAll('[data-action="delete-ref"]').forEach((span) => {
+      span.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const refId = span.getAttribute('data-ref-id');
+        if (!confirm('Hapus referensi ini?')) return;
+
+        try {
+          await api.deleteReference(refId);
+          await this.loadMessages();
+        } catch (err) {
+          this.showAlert('Gagal menghapus referensi: ' + err.message);
+        }
+      });
+    });
+
+    // Auto-scroll to bottom of chat
+    this.chatContainerEl.scrollTop = this.chatContainerEl.scrollHeight;
+  }
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}

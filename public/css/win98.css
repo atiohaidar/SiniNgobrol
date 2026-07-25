@@ -1,0 +1,270 @@
+/* Windows 98 CSS Design System */
+:root {
+  --win98-bg: #C0C0C0;
+  --win98-highlight: #FFFFFF;
+  --win98-light: #DFDFDF;
+  --win98-shadow: #808080;
+  --win98-dark: #000000;
+  --win98-title-from: #000080;
+  --win98-title-to: #1084D0;
+  --win98-title-text: #FFFFFF;
+  --win98-selected-bg: #000080;
+  --win98-selected-text: #FFFFFF;
+  --win98-font: 'MS Sans Serif', Tahoma, Geneva, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: var(--win98-font);
+  font-size: 11px;
+  -webkit-font-smoothing: none;
+}
+
+body {
+  background-color: #008080; /* Classic Windows 98 Teal background */
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+/* 3D Raised Element (Outset) */
+.win98-raised {
+  background-color: var(--win98-bg);
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-highlight),
+    inset -1px -1px 0 var(--win98-dark),
+    inset 2px 2px 0 var(--win98-light),
+    inset -2px -2px 0 var(--win98-shadow);
+}
+
+/* 3D Sunken Element (Inset) */
+.win98-sunken {
+  background-color: #FFFFFF;
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-shadow),
+    inset -1px -1px 0 var(--win98-highlight),
+    inset 2px 2px 0 var(--win98-dark),
+    inset -2px -2px 0 var(--win98-light);
+}
+
+/* Window Frame */
+.win98-window {
+  background-color: var(--win98-bg);
+  padding: 3px;
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-highlight),
+    inset -1px -1px 0 var(--win98-dark),
+    inset 2px 2px 0 var(--win98-light),
+    inset -2px -2px 0 var(--win98-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Title Bar */
+.win98-titlebar {
+  background: linear-gradient(90deg, var(--win98-title-from), var(--win98-title-to));
+  height: 20px;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--win98-title-text);
+  font-weight: bold;
+}
+
+.win98-titlebar-text {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+}
+
+.win98-titlebar-controls {
+  display: flex;
+  gap: 2px;
+}
+
+/* Window Titlebar Button */
+.win98-btn-titlebar {
+  width: 16px;
+  height: 14px;
+  background-color: var(--win98-bg);
+  border: none;
+  font-size: 9px;
+  font-weight: bold;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-highlight),
+    inset -1px -1px 0 var(--win98-dark),
+    inset 2px 2px 0 var(--win98-light),
+    inset -2px -2px 0 var(--win98-shadow);
+  cursor: pointer;
+}
+
+.win98-btn-titlebar:active {
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-dark),
+    inset -1px -1px 0 var(--win98-highlight);
+  padding-top: 1px;
+  padding-left: 1px;
+}
+
+/* Menu Bar */
+.win98-menubar {
+  display: flex;
+  gap: 12px;
+  padding: 3px 6px;
+  background-color: var(--win98-bg);
+  border-bottom: 1px solid var(--win98-shadow);
+}
+
+.win98-menu-item {
+  cursor: pointer;
+  padding: 1px 4px;
+}
+
+.win98-menu-item:hover {
+  background-color: var(--win98-selected-bg);
+  color: var(--win98-selected-text);
+}
+
+/* Toolbar */
+.win98-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background-color: var(--win98-bg);
+  border-bottom: 1px solid var(--win98-shadow);
+}
+
+/* Standard Button */
+.win98-btn {
+  background-color: var(--win98-bg);
+  border: none;
+  padding: 4px 10px;
+  font-size: 11px;
+  font-weight: normal;
+  color: #000000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-highlight),
+    inset -1px -1px 0 var(--win98-dark),
+    inset 2px 2px 0 var(--win98-light),
+    inset -2px -2px 0 var(--win98-shadow);
+  outline: none;
+}
+
+.win98-btn:hover {
+  background-color: #D4D0C8;
+}
+
+.win98-btn:active, .win98-btn.active {
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-dark),
+    inset -1px -1px 0 var(--win98-highlight),
+    inset 2px 2px 0 var(--win98-shadow),
+    inset -2px -2px 0 var(--win98-light);
+  padding-top: 5px;
+  padding-left: 11px;
+  padding-bottom: 3px;
+  padding-right: 9px;
+}
+
+.win98-btn.default {
+  border: 1px solid var(--win98-dark);
+}
+
+/* Text Input & Textarea */
+.win98-input {
+  background-color: #FFFFFF;
+  color: #000000;
+  border: none;
+  padding: 4px 6px;
+  font-size: 11px;
+  outline: none;
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-shadow),
+    inset -1px -1px 0 var(--win98-highlight),
+    inset 2px 2px 0 var(--win98-dark),
+    inset -2px -2px 0 var(--win98-light);
+  user-select: text;
+}
+
+.win98-input:focus {
+  background-color: #FFFFFF;
+}
+
+/* Radio Button */
+.win98-radio-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.win98-radio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.win98-radio-label input[type="radio"] {
+  accent-color: #000080;
+  cursor: pointer;
+}
+
+/* Status Bar */
+.win98-statusbar {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  background-color: var(--win98-bg);
+  border-top: 1px solid var(--win98-shadow);
+}
+
+.win98-status-segment {
+  padding: 2px 6px;
+  background-color: var(--win98-bg);
+  box-shadow: 
+    inset 1px 1px 0 var(--win98-shadow),
+    inset -1px -1px 0 var(--win98-highlight);
+  color: #000000;
+  font-size: 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Modal Dialog Overlay */
+.win98-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+}
+
+.win98-modal-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

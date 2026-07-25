@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SiniNgobrol - Brainstorming Socrates</title>
+  <link rel="stylesheet" href="/css/win98.css">
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+
+  <!-- Main Win98 Window Shell -->
+  <div class="win98-window" id="app-window">
+    
+    <!-- Title Bar -->
+    <div class="win98-titlebar">
+      <div class="win98-titlebar-text">
+        <span style="background:#C0C0C0; color:#000080; padding:0 3px; font-weight:bold; font-size:9px;">SN</span>
+        <span>SiniNgobrol - Brainstorming Socrates</span>
+      </div>
+      <div class="win98-titlebar-controls">
+        <button class="win98-btn-titlebar">_</button>
+        <button class="win98-btn-titlebar">□</button>
+        <button class="win98-btn-titlebar" id="btn-logout" title="Keluar">✕</button>
+      </div>
+    </div>
+
+    <!-- Menu Bar -->
+    <div class="win98-menubar">
+      <span class="win98-menu-item"><u>F</u>ile</span>
+      <span class="win98-menu-item"><u>E</u>dit</span>
+      <span class="win98-menu-item"><u>V</u>iew</span>
+      <span class="win98-menu-item"><u>T</u>ools</span>
+      <span class="win98-menu-item" id="btn-help"><u>H</u>elp</span>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="win98-toolbar">
+      <button class="win98-btn" id="btn-new-discussion">📝 + Diskusi Baru</button>
+      <button class="win98-btn" id="btn-export">📤 Export</button>
+      <button class="win98-btn" id="btn-ide-final">💡 Ide Final</button>
+    </div>
+
+    <!-- Main Workspace Content -->
+    <div class="main-content">
+      
+      <!-- Left Sidebar: Daftar Diskusi -->
+      <aside class="sidebar">
+        <div class="sidebar-header">Daftar Diskusi</div>
+        <div class="discussion-list-container win98-sunken" id="discussion-list">
+          <!-- Loaded dynamically by sidebar.js -->
+        </div>
+        <div class="sidebar-actions">
+          <button class="win98-btn" id="btn-sidebar-new">+ Diskusi Baru</button>
+          <button class="win98-btn" id="btn-sidebar-delete">🗑 Hapus</button>
+        </div>
+      </aside>
+
+      <!-- Right Discussion Panel -->
+      <main class="discussion-panel">
+        
+        <!-- Header -->
+        <div class="discussion-panel-header">
+          <div class="discussion-title-display win98-sunken" id="discussion-header-title">
+            Pilih diskusi di samping
+          </div>
+          <span style="font-size: 9px; color: #666;" id="discussion-header-date"></span>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+          <div class="filter-controls">
+            <span style="font-weight: bold;">Filter:</span>
+            <label class="win98-radio-label">
+              <input type="radio" name="chat-filter" id="filter-all" value="all" checked> Semua
+            </label>
+            <label class="win98-radio-label">
+              <input type="radio" name="chat-filter" id="filter-answered" value="answered"> Terjawab
+            </label>
+            <label class="win98-radio-label">
+              <input type="radio" name="chat-filter" id="filter-unanswered" value="unanswered"> Belum Dijawab
+            </label>
+          </div>
+          <span style="font-size: 9px; color: #666;" id="filter-stats-text">-</span>
+        </div>
+
+        <!-- Chat Container -->
+        <div class="chat-container win98-sunken" id="chat-container">
+          <!-- Loaded dynamically by chat.js -->
+        </div>
+
+        <!-- Bottom Input Area -->
+        <div class="input-area">
+          
+          <!-- Reply Target Preview Bar (WhatsApp style) -->
+          <div class="reply-target-bar" id="reply-target-bar" style="display: none;">
+            <span class="reply-target-text" id="reply-target-text">Replying to: -</span>
+            <span class="cancel-reply-btn" id="btn-cancel-reply" title="Batal Reply">✕ Batal</span>
+          </div>
+
+          <div class="input-row">
+            <!-- Mode Selector -->
+            <div class="win98-radio-group" style="display: flex; flex-direction: column; justify-content: center; gap: 4px;">
+              <label class="win98-radio-label" title="Shortcut: Alt+T">
+                <input type="radio" name="input-mode" id="mode-tanya" value="tanya"> Tanya <span style="font-size: 8px; color: #666;">(Alt+T)</span>
+              </label>
+              <label class="win98-radio-label" title="Shortcut: Alt+J">
+                <input type="radio" name="input-mode" id="mode-jawab" value="jawab" checked> Jawab <span style="font-size: 8px; color: #666;">(Alt+J)</span>
+              </label>
+            </div>
+
+            <!-- Message Text Area -->
+            <textarea id="input-message" class="win98-input" rows="2" placeholder="Tulis jawaban kamu di sini... (tanpa reply akan jadi Ide)"></textarea>
+            
+            <!-- Send Button -->
+            <button class="win98-btn default" id="btn-send">Kirim<br><span style="font-size: 8px; font-weight: normal;">(Enter)</span></button>
+          </div>
+
+
+        </div>
+
+      </main>
+
+    </div>
+
+    <!-- Status Bar -->
+    <div class="win98-statusbar">
+      <div class="win98-status-segment" id="status-discussion-info" style="flex: 2;">Diskusi: -</div>
+      <div class="win98-status-segment" id="status-user-info" style="flex: 1;">User: -</div>
+      <div class="win98-status-segment" id="status-mode-info" style="flex: 1.5;">SiniNgobrol v1.0 | Mode: Jawab</div>
+    </div>
+
+  </div>
+
+  <!-- Win98 Retro Modals Container -->
+
+  <!-- Modal: Diskusi Baru -->
+  <div class="win98-modal-overlay" id="modal-new-discussion" style="display: none;">
+    <div class="win98-window" style="width: 320px;">
+      <div class="win98-titlebar">
+        <div class="win98-titlebar-text">📝 Diskusi Baru</div>
+        <button class="win98-btn-titlebar" class="modal-close-btn">✕</button>
+      </div>
+      <div class="win98-modal-body">
+        <label for="input-discussion-title" style="font-weight: bold;">Judul Diskusi:</label>
+        <input type="text" id="input-discussion-title" class="win98-input" placeholder="Contoh: Software Architecture">
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+          <button class="win98-btn default" id="modal-btn-confirm-discussion">OK</button>
+          <button class="win98-btn" id="modal-btn-cancel-discussion">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Tambah Referensi Link -->
+  <div class="win98-modal-overlay" id="modal-add-ref" style="display: none;">
+    <div class="win98-window" style="width: 360px;">
+      <div class="win98-titlebar">
+        <div class="win98-titlebar-text">🔗 Tambah Referensi Link</div>
+        <button class="win98-btn-titlebar" class="modal-close-btn">✕</button>
+      </div>
+      <div class="win98-modal-body">
+        <label for="input-ref-url" style="font-weight: bold;">URL Referensi:</label>
+        <input type="text" id="input-ref-url" class="win98-input" placeholder="https://refactoring.guru/design-patterns">
+        
+        <label for="input-ref-title" style="font-weight: bold; margin-top: 6px;">Judul / Deskripsi (Opsional):</label>
+        <input type="text" id="input-ref-title" class="win98-input" placeholder="Contoh: Refactoring Guru">
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+          <button class="win98-btn default" id="modal-btn-confirm-ref">Simpan</button>
+          <button class="win98-btn" id="modal-btn-cancel-ref">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Export -->
+  <div class="win98-modal-overlay" id="modal-export" style="display: none;">
+    <div class="win98-window" style="width: 320px;">
+      <div class="win98-titlebar">
+        <div class="win98-titlebar-text">📤 Export Hasil Diskusi</div>
+        <button class="win98-btn-titlebar" class="modal-close-btn">✕</button>
+      </div>
+      <div class="win98-modal-body">
+        <p style="font-weight: bold; margin-bottom: 6px;">Pilih Format Export:</p>
+        <label class="win98-radio-label" style="margin-bottom: 4px;">
+          <input type="radio" name="export-format" value="md" checked> Markdown (.md)
+        </label>
+        <label class="win98-radio-label" style="margin-bottom: 4px;">
+          <input type="radio" name="export-format" value="txt"> Plain Text (.txt)
+        </label>
+        <label class="win98-radio-label" style="margin-bottom: 4px;">
+          <input type="radio" name="export-format" value="copy"> Copy Markdown ke Clipboard (untuk AI)
+        </label>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
+          <button class="win98-btn default" id="modal-btn-confirm-export">Export</button>
+          <button class="win98-btn" id="modal-btn-cancel-export">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Alert / Message Box -->
+  <div class="win98-modal-overlay" id="modal-alert" style="display: none;">
+    <div class="win98-window" style="width: 320px;">
+      <div class="win98-titlebar">
+        <div class="win98-titlebar-text" id="modal-alert-title">SiniNgobrol - Informasi</div>
+        <button class="win98-btn-titlebar" id="modal-alert-close-top">✕</button>
+      </div>
+      <div class="win98-modal-body">
+        <div style="display: flex; gap: 12px; align-items: center;">
+          <div style="font-size: 28px;" id="modal-alert-icon">ℹ️</div>
+          <div id="modal-alert-msg" style="font-size: 11px; flex: 1;">(Fitur ini belum dibuat)</div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 12px;">
+          <button class="win98-btn default" id="modal-btn-alert-ok" style="width: 70px;">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

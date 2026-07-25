@@ -1,0 +1,17 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "siningobrol",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-02-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "siningobrol-db",
+      "database_id": "local-siningobrol-db-id"
+    }
+  ]
+}
