@@ -2,6 +2,7 @@ import { api } from './api.js';
 import { SidebarManager } from './sidebar.js';
 import { ChatManager } from './chat.js';
 import { ContextMenuManager } from './contextmenu.js';
+import { IdeFinalManager } from './idefinal.js';
 
 export function showConfirm(message, title = 'BahasIde - Konfirmasi', iconId = 'icon-warning') {
   return new Promise((resolve) => {
@@ -68,8 +69,56 @@ export function showToast(message, iconId = 'icon-info', durationMs = 2500) {
   }, durationMs);
 }
 
+export function showPrompt(message, title = 'BahasIde - Prompt', iconId = 'icon-info', defaultValue = '') {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('modal-prompt');
+    const titleEl = document.getElementById('modal-prompt-title');
+    const msgEl = document.getElementById('modal-prompt-msg');
+    const inputEl = document.getElementById('modal-prompt-input');
+    const iconEl = document.getElementById('modal-prompt-icon');
+    const btnOk = document.getElementById('modal-prompt-btn-ok');
+    const btnCancel = document.getElementById('modal-prompt-btn-cancel');
+    const btnClose = document.getElementById('modal-prompt-close-top');
+
+    if (!modal || !btnOk || !btnCancel || !inputEl) {
+      resolve(window.prompt(message, defaultValue));
+      return;
+    }
+
+    if (titleEl) titleEl.textContent = title;
+    if (msgEl) msgEl.innerHTML = message;
+    if (iconEl) {
+      if (iconId.startsWith('icon-')) {
+        iconEl.innerHTML = `<svg class="win98-icon" style="width: 28px; height: 28px;"><use href="#${iconId}"/></svg>`;
+      } else {
+        iconEl.textContent = iconId;
+      }
+    }
+    inputEl.value = defaultValue;
+
+    modal.style.display = 'flex';
+    inputEl.focus();
+
+    function cleanup(result) {
+      modal.style.display = 'none';
+      btnOk.removeEventListener('click', onOk);
+      btnCancel.removeEventListener('click', onCancel);
+      if (btnClose) btnClose.removeEventListener('click', onCancel);
+      resolve(result);
+    }
+
+    function onOk() { cleanup(inputEl.value); }
+    function onCancel() { cleanup(null); }
+
+    btnOk.addEventListener('click', onOk);
+    btnCancel.addEventListener('click', onCancel);
+    if (btnClose) btnClose.addEventListener('click', onCancel);
+  });
+}
+
 window.showConfirm = showConfirm;
 window.showToast = showToast;
+window.showPrompt = showPrompt;
 
 document.addEventListener('DOMContentLoaded', async () => {
   // Global modal close button handler (for 'X' in top-right of Win98 modals)
@@ -117,8 +166,16 @@ document.addEventListener('DOMContentLoaded', async () => {
   // Initialize Chat Manager
   const chatManager = new ChatManager(handleStatsUpdate);
 
+  // Initialize Ide Final Manager
+  const ideFinalManager = new IdeFinalManager(chatManager);
+  chatManager.ideFinalManager = ideFinalManager;
+
   // Initialize Sidebar Manager
   const sidebarManager = new SidebarManager((selectedDiscussion) => {
+    // Close Ide Final if open when switching discussions
+    if (ideFinalManager.isOpen) {
+      ideFinalManager.close();
+    }
     chatManager.setDiscussion(selectedDiscussion);
   });
 

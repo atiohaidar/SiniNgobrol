@@ -10,6 +10,7 @@ export class ChatManager {
     this.onStatsUpdate = onStatsUpdate;
 
     this.activeRefMsgId = null; // Stores message ID when adding reference
+    this.ideFinalManager = null; // Set externally after construction
 
     // DOM Elements
     this.chatContainerEl = document.getElementById('chat-container');
@@ -145,10 +146,16 @@ export class ChatManager {
       this.btnConfirmExportEl.addEventListener('click', () => this.submitExportModal());
     }
 
-    // Ide Final button (shows Win98 alert modal per user decision)
+    // Ide Final button
     if (this.ideFinalBtnEl) {
       this.ideFinalBtnEl.addEventListener('click', () => {
-        this.showAlert('(Fitur ini belum dibuat)');
+        if (!this.currentDiscussion) {
+          this.showAlert('Pilih diskusi terlebih dahulu sebelum membuka Ide Final.');
+          return;
+        }
+        if (this.ideFinalManager) {
+          this.ideFinalManager.open(this.currentDiscussion.id, this.currentDiscussion.title);
+        }
       });
     }
 
@@ -226,6 +233,30 @@ export class ChatManager {
           if (questionMsg) {
             this.setReplyTarget(questionMsg);
           }
+        }
+        // Scroll to reply target
+        const scrollToBtn = e.target.closest('[data-action="scroll-to"]');
+        if (scrollToBtn) {
+          e.stopPropagation();
+          const targetId = scrollToBtn.getAttribute('data-target-id');
+          if (targetId) {
+            const targetEl = document.querySelector(`[data-msg-id="${targetId}"]`);
+            if (targetEl) {
+              targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              
+              // Add a quick highlight effect
+              const originalBg = targetEl.style.backgroundColor;
+              targetEl.style.transition = 'background-color 0.3s ease';
+              targetEl.style.backgroundColor = '#FFF099'; // subtle yellow highlight
+              setTimeout(() => {
+                targetEl.style.backgroundColor = originalBg || '';
+                setTimeout(() => {
+                  targetEl.style.transition = '';
+                }, 300);
+              }, 1000);
+            }
+          }
+          return;
         }
       });
     }
@@ -354,6 +385,19 @@ export class ChatManager {
       this.showAlert('Gagal mengirim pesan: ' + err.message);
     } finally {
       this.sendBtnEl.disabled = false;
+    }
+  }
+
+  async editMessage(msgId, newContent) {
+    if (!this.currentDiscussion || !msgId) return;
+    try {
+      await api.updateMessage(this.currentDiscussion.id, msgId, newContent);
+      if (window.showToast) {
+        window.showToast('Pesan berhasil diedit', 'icon-floppy');
+      }
+      await this.loadMessages();
+    } catch (err) {
+      this.showAlert('Gagal mengedit pesan: ' + err.message);
     }
   }
 
@@ -515,6 +559,7 @@ export class ChatManager {
           hour: '2-digit',
           minute: '2-digit',
         });
+        const editedTag = msg.is_edited ? ' <span style="font-style:italic; font-size:9px; color:#808080;">(diedit)</span>' : '';
 
         let bubbleHtml = '';
 
@@ -536,7 +581,7 @@ export class ChatManager {
               <div style="font-size: 11px; color: #000080; margin-top: 2px; display: flex; align-items: center; gap: 3px;">
                 <svg class="win98-icon" style="width: 12px; height: 12px;"><use href="#icon-new-doc"/></svg> Klik untuk jawab / reply
               </div>
-              <div class="msg-time">${timeStr}</div>
+              <div class="msg-time">${timeStr}${editedTag}</div>
             </div>
           `;
         } else if (msg.type === 'answer') {
@@ -547,7 +592,7 @@ export class ChatManager {
             <div class="msg-bubble msg-answer" data-msg-id="${msg.id}">
               ${
                 msg.reply_to_content
-                  ? `<div class="reply-quote-box">RE: "${escapeHtml(msg.reply_to_content)}"</div>`
+                  ? `<div class="reply-quote-box" data-action="scroll-to" data-target-id="${msg.reply_to_id}" style="cursor: pointer;" title="Klik untuk melihat pertanyaan asli">RE: "${escapeHtml(msg.reply_to_content)}"</div>`
                   : ''
               }
               <div class="msg-header-tag" style="color: #404040; display: flex; align-items: center; justify-content: space-between; gap: 4px;">
@@ -589,7 +634,7 @@ export class ChatManager {
                 </div>
               </div>
 
-              <div class="msg-time">${timeStr}</div>
+              <div class="msg-time">${timeStr}${editedTag}</div>
             </div>
           `;
         } else {
@@ -606,7 +651,7 @@ export class ChatManager {
                 </button>
               </div>
               <div class="msg-content">${escapeHtml(msg.content)}</div>
-              <div class="msg-time">${timeStr}</div>
+              <div class="msg-time">${timeStr}${editedTag}</div>
             </div>
           `;
         }

@@ -174,16 +174,16 @@
         <div class="discussion-list-container win98-sunken" id="discussion-list">
           <!-- Loaded dynamically by sidebar.js -->
         </div>
-        <div class="sidebar-actions">
-          <button class="win98-btn" id="btn-sidebar-new">
+        <div class="sidebar-actions" style="display: flex; gap: 4px; padding-top: 4px; flex-wrap: wrap;">
+          <button class="win98-btn" id="btn-sidebar-new-project" style="flex: 1; min-width: 45%;">
+            <svg class="win98-icon">
+              <use href="#icon-folder" />
+            </svg> + Project
+          </button>
+          <button class="win98-btn" id="btn-sidebar-new" style="flex: 1; min-width: 45%;">
             <svg class="win98-icon">
               <use href="#icon-new-doc" />
-            </svg> Baru
-          </button>
-          <button class="win98-btn" id="btn-sidebar-delete">
-            <svg class="win98-icon">
-              <use href="#icon-trash" />
-            </svg> Hapus
+            </svg> + Diskusi
           </button>
         </div>
       </aside>
@@ -258,6 +258,63 @@
 
       </main>
 
+      <!-- Ide Final Panel (hidden by default, replaces discussion-panel when open) -->
+      <section class="ide-final-panel" id="ide-final-panel" style="display: none;">
+
+        <!-- Ide Final Header -->
+        <div class="ide-final-header">
+          <div class="ide-final-header-left">
+            <svg class="win98-icon" style="width: 14px; height: 14px;">
+              <use href="#icon-bulb" />
+            </svg>
+            <span class="ide-final-header-title" id="ide-final-title">Ide Final</span>
+            <span class="ide-final-dirty" id="ide-final-dirty" style="display: none;">●</span>
+          </div>
+          <span class="ide-final-last-saved" id="ide-final-last-saved">Belum pernah disimpan</span>
+        </div>
+
+        <!-- Ide Final Toolbar -->
+        <div class="ide-final-toolbar">
+          <button class="win98-btn" id="ide-final-btn-back" title="Kembali ke Chat">
+            ◀ Kembali
+          </button>
+          <button class="win98-btn default" id="ide-final-btn-save" title="Simpan (Ctrl+S)">
+            <svg class="win98-icon"><use href="#icon-floppy" /></svg> Simpan
+          </button>
+          <button class="win98-btn" id="ide-final-btn-copy" title="Copy Markdown ke Clipboard">
+            📋 Copy
+          </button>
+          <button class="win98-btn" id="ide-final-btn-import" title="Import skeleton dari Chat">
+            ↩ Import dari Chat
+          </button>
+          <button class="win98-btn" id="ide-final-btn-view" title="Ganti tampilan: Split / Editor / Preview">
+            <svg class="win98-icon"><use href="#icon-help" /></svg> Split
+          </button>
+        </div>
+
+        <!-- Editor + Preview Split -->
+        <div class="ide-final-content">
+
+          <!-- Editor Pane -->
+          <div class="ide-final-editor-pane" id="ide-final-editor-pane">
+            <div class="ide-final-pane-label">📝 EDITOR</div>
+            <textarea id="ide-final-editor" class="ide-final-textarea"
+              placeholder="Tulis Ide Final kamu di sini menggunakan Markdown...&#10;&#10;# Judul&#10;## Sub-judul&#10;**Bold** dan *italic*&#10;- List item&#10;> Blockquote&#10;`inline code`"
+              spellcheck="false"></textarea>
+          </div>
+
+          <!-- Preview Pane -->
+          <div class="ide-final-preview-pane" id="ide-final-preview-pane">
+            <div class="ide-final-pane-label">👁 PREVIEW</div>
+            <div id="ide-final-preview" class="ide-final-preview-content">
+              <p style="color:#808080; font-style:italic;">(Belum ada konten. Mulai menulis di editor...)</p>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
     </div>
 
     <!-- Status Bar -->
@@ -285,9 +342,68 @@
       <div class="win98-modal-body">
         <label for="input-discussion-title" style="font-weight: bold;">Judul Diskusi:</label>
         <input type="text" id="input-discussion-title" class="win98-input" placeholder="Contoh: Software Architecture">
-        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px;">
+        
+        <label for="select-discussion-project" style="font-weight: bold; margin-top: 8px; display: block;">Pilih Project:</label>
+        <select id="select-discussion-project" class="win98-input" style="width: 100%; margin-top: 2px;">
+          <option value="">-- Uncategorized --</option>
+          <!-- Loaded dynamically -->
+        </select>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
           <button class="win98-btn default" id="modal-btn-confirm-discussion">OK</button>
           <button class="win98-btn" id="modal-btn-cancel-discussion">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Edit Diskusi -->
+  <div class="win98-modal-overlay" id="modal-edit-discussion" style="display: none;">
+    <div class="win98-window" style="width: 320px;">
+      <div class="win98-titlebar">
+        <div class="win98-titlebar-text" style="display: flex; align-items: center; gap: 4px;">
+          <svg class="win98-icon">
+            <use href="#icon-floppy" />
+          </svg> Edit Diskusi
+        </div>
+        <button class="win98-btn-titlebar modal-close-btn">✕</button>
+      </div>
+      <div class="win98-modal-body">
+        <label for="input-edit-discussion-title" style="font-weight: bold;">Judul Diskusi:</label>
+        <input type="text" id="input-edit-discussion-title" class="win98-input" placeholder="Contoh: Software Architecture">
+        
+        <label for="select-edit-discussion-project" style="font-weight: bold; margin-top: 8px; display: block;">Pilih Project:</label>
+        <select id="select-edit-discussion-project" class="win98-input" style="width: 100%; margin-top: 2px;">
+          <option value="">-- Uncategorized --</option>
+          <!-- Loaded dynamically -->
+        </select>
+
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
+          <button class="win98-btn default" id="modal-btn-confirm-edit-discussion">Simpan</button>
+          <button class="win98-btn" id="modal-btn-cancel-edit-discussion">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Project Baru -->
+  <div class="win98-modal-overlay" id="modal-new-project" style="display: none;">
+    <div class="win98-window" style="width: 320px;">
+      <div class="win98-titlebar">
+        <div class="win98-titlebar-text" style="display: flex; align-items: center; gap: 4px;">
+          <svg class="win98-icon">
+            <use href="#icon-folder" />
+          </svg> Project Baru
+        </div>
+        <button class="win98-btn-titlebar modal-close-btn">✕</button>
+      </div>
+      <div class="win98-modal-body">
+        <label for="input-project-name" style="font-weight: bold;">Nama Project:</label>
+        <input type="text" id="input-project-name" class="win98-input" placeholder="Contoh: BahasIde Project">
+        
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
+          <button class="win98-btn default" id="modal-btn-confirm-project">OK</button>
+          <button class="win98-btn" id="modal-btn-cancel-project">Batal</button>
         </div>
       </div>
     </div>
@@ -393,6 +509,33 @@
         <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
           <button class="win98-btn default" id="modal-confirm-btn-yes" style="min-width: 65px;">Ya</button>
           <button class="win98-btn" id="modal-confirm-btn-no" style="min-width: 65px;">Batal</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Prompt Dialog (Retro Win98 Dialog) -->
+  <div class="win98-modal-overlay" id="modal-prompt" style="display: none;">
+    <div class="win98-window" style="width: 380px;">
+      <div class="win98-titlebar">
+        <div class="win98-titlebar-text" id="modal-prompt-title">BahasIde - Prompt</div>
+        <button class="win98-btn-titlebar modal-close-btn" id="modal-prompt-close-top">✕</button>
+      </div>
+      <div class="win98-modal-body">
+        <div style="display: flex; gap: 14px; align-items: flex-start; padding: 4px 0;">
+          <div id="modal-prompt-icon" style="display: flex; align-items: center;">
+            <svg class="win98-icon" style="width: 28px; height: 28px;">
+              <use href="#icon-info" />
+            </svg>
+          </div>
+          <div style="flex: 1;">
+            <div id="modal-prompt-msg" style="font-size: 11px; margin-bottom: 8px; line-height: 1.4;">Masukkan nilai:</div>
+            <textarea id="modal-prompt-input" class="win98-input" style="width: 100%; height: 60px; resize: none;"></textarea>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px;">
+          <button class="win98-btn default" id="modal-prompt-btn-ok" style="min-width: 65px;">OK</button>
+          <button class="win98-btn" id="modal-prompt-btn-cancel" style="min-width: 65px;">Batal</button>
         </div>
       </div>
     </div>

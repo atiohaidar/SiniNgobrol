@@ -6,6 +6,8 @@ import {
   getMessagesByDiscussion,
   createMessage,
   deleteMessage,
+  updateMessage,
+  addMessageReference,
 } from '../db/queries';
 
 const messages = new Hono<{ Bindings: Bindings; Variables: AppVariables }>();
@@ -15,35 +17,15 @@ messages.use('*', authMiddleware);
 messages.get('/:id/messages', async (c) => {
   const user = c.get('user');
   const discussionId = c.req.param('id');
-  const filter = c.req.query('filter') || 'all';
+  const filter = (c.req.query('filter') as 'all' | 'unanswered' | 'answered') || 'all';
 
-  const discussion = await getDiscussionById(c.env.DB, discussionId, user.id);
+  const [discussion, allMessages] = await Promise.all([
+    getDiscussionById(c.env.DB, discussionId, user.id),
+    getMessagesByDiscussion(c.env.DB, discussionId, filter)
+  ]);
+
   if (!discussion) {
     return c.json({ error: 'Diskusi tidak ditemukan' }, 404);
-  }
-
-  let allMessages = await getMessagesByDiscussion(c.env.DB, discussionId);
-
-  if (filter === 'unanswered') {
-    // Only return questions that have 0 answers
-    const unansweredQuestionIds = new Set(
-      allMessages
-        .filter((m) => m.type === 'question' && (m.answers_count === 0 || !m.answers_count))
-        .map((m) => m.id)
-    );
-    allMessages = allMessages.filter(
-      (m) => unansweredQuestionIds.has(m.id) || (m.reply_to_id && unansweredQuestionIds.has(m.reply_to_id))
-    );
-  } else if (filter === 'answered') {
-    // Only return questions that have at least 1 answer and their answers
-    const answeredQuestionIds = new Set(
-      allMessages
-        .filter((m) => m.type === 'question' && m.answers_count && m.answers_count > 0)
-        .map((m) => m.id)
-    );
-    allMessages = allMessages.filter(
-      (m) => answeredQuestionIds.has(m.id) || (m.reply_to_id && answeredQuestionIds.has(m.reply_to_id))
-    );
   }
 
   return c.json(allMessages);
@@ -89,13 +71,14 @@ messages.post('/:id/messages', async (c) => {
 
   // If initial references provided in payload
   if (Array.isArray(body.references) && body.references.length > 0) {
-    const { addMessageReference } = await import('../db/queries');
-    for (const ref of body.references) {
-      if (ref.url) {
-        const newRef = await addMessageReference(c.env.DB, message.id, ref.url, ref.title);
-        message.references = message.references || [];
-        message.references.push(newRef);
-      }
+    const insertPromises = body.references
+      .filter((ref: any) => ref.url)
+      .map((ref: any) => addMessageReference(c.env.DB, message.id, ref.url, ref.title));
+      
+    if (insertPromises.length > 0) {
+      const newRefs = await Promise.all(insertPromises);
+      message.references = message.references || [];
+      message.references.push(...newRefs);
     }
   }
 
@@ -115,6 +98,30 @@ messages.delete('/:id/messages/:msgId', async (c) => {
   const success = await deleteMessage(c.env.DB, msgId, discussionId);
   if (!success) {
     return c.json({ error: 'Pesan tidak ditemukan' }, 404);
+  }
+
+  return c.json({ success: true });
+});
+
+messages.put('/:id/messages/:msgId', async (c) => {
+  const user = c.get('user');
+  const discussionId = c.req.param('id');
+  const msgId = c.req.param('msgId');
+  const body = await c.req.json().catch(() => ({}));
+
+  const content = String(body.content || '').trim();
+  if (!content) {
+    return c.json({ error: 'Pesan tidak boleh kosong' }, 400);
+  }
+
+  const discussion = await getDiscussionById(c.env.DB, discussionId, user.id);
+  if (!discussion) {
+    return c.json({ error: 'Diskusi tidak ditemukan' }, 404);
+  }
+
+  const success = await updateMessage(c.env.DB, msgId, discussionId, content);
+  if (!success) {
+    return c.json({ error: 'Gagal mengedit pesan atau pesan tidak ditemukan' }, 404);
   }
 
   return c.json({ success: true });

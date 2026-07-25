@@ -88,6 +88,19 @@ export class ContextMenuManager {
           },
         });
 
+        menuItems.push({
+          label: 'Edit Pesan',
+          icon: 'icon-floppy', // can be another icon but floppy is okay or icon-new-doc
+          action: async () => {
+            const newContent = window.showPrompt 
+              ? await window.showPrompt('Edit pesan:', 'BahasIde - Edit Pesan', 'icon-floppy', msg.content)
+              : prompt('Edit pesan:', msg.content);
+            if (newContent !== null && newContent.trim() !== '' && newContent !== msg.content) {
+              this.chatManager.editMessage(msg.id, newContent.trim());
+            }
+          }
+        });
+
         menuItems.push({ divider: true });
 
         menuItems.push({
@@ -105,6 +118,12 @@ export class ContextMenuManager {
           label: 'Buka Diskusi Ini',
           icon: 'icon-folder',
           action: () => this.sidebarManager.selectDiscussion(discussionId),
+        });
+
+        menuItems.push({
+          label: 'Edit Diskusi (Pindah Project)',
+          icon: 'icon-floppy', // or maybe something like edit icon
+          action: () => this.sidebarManager.openEditDiscussionModal(discussionId),
         });
 
         menuItems.push({
@@ -126,6 +145,35 @@ export class ContextMenuManager {
             this.sidebarManager.handleDeleteDiscussion();
           },
         });
+      }
+    } else if (e.target.closest('.project-folder-header')) {
+      const projectHeader = e.target.closest('.project-folder-header');
+      const projectId = projectHeader.getAttribute('data-project-id');
+      
+      if (projectId && projectId !== 'uncategorized') {
+        const project = this.sidebarManager.projects ? this.sidebarManager.projects.find((p) => p.id === projectId) : null;
+        if (project) {
+          menuItems.push({
+            label: 'Tambah Diskusi ke Project Ini',
+            icon: 'icon-new-doc',
+            action: () => {
+              this.sidebarManager.openNewDiscussionModal();
+              if (this.sidebarManager.selectProjectEl) {
+                this.sidebarManager.selectProjectEl.value = projectId;
+              }
+            }
+          });
+          
+          menuItems.push({ divider: true });
+
+          menuItems.push({
+            label: 'Hapus Project Ini',
+            icon: 'icon-trash',
+            action: () => {
+              this.sidebarManager.handleDeleteProject(projectId);
+            }
+          });
+        }
       }
     } else {
       // General App Background Context Menu

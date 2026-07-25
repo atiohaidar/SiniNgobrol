@@ -12,12 +12,14 @@ exportRoute.get('/:id/export', async (c) => {
   const discussionId = c.req.param('id');
   const format = c.req.query('format') || 'md';
 
-  const discussion = await getDiscussionById(c.env.DB, discussionId, user.id);
+  const [discussion, messages] = await Promise.all([
+    getDiscussionById(c.env.DB, discussionId, user.id),
+    getMessagesByDiscussion(c.env.DB, discussionId)
+  ]);
+
   if (!discussion) {
     return c.json({ error: 'Diskusi tidak ditemukan' }, 404);
   }
-
-  const messages = await getMessagesByDiscussion(c.env.DB, discussionId);
 
   // Group questions, their answers, and standalone ideas
   const questions = messages.filter((m) => m.type === 'question');

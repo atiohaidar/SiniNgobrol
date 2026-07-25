@@ -4,7 +4,7 @@ import { authMiddleware } from '../middleware/auth';
 import {
   getDiscussionsWithStats,
   createDiscussion,
-  updateDiscussionTitle,
+  updateDiscussion,
   deleteDiscussion,
   getDiscussionById,
 } from '../db/queries';
@@ -23,12 +23,13 @@ discussions.post('/', async (c) => {
   const user = c.get('user');
   const body = await c.req.json().catch(() => ({}));
   const title = String(body.title || '').trim();
+  const projectId = body.project_id ? String(body.project_id) : null;
 
   if (!title) {
     return c.json({ error: 'Judul diskusi wajib diisi' }, 400);
   }
 
-  const discussion = await createDiscussion(c.env.DB, user.id, title);
+  const discussion = await createDiscussion(c.env.DB, user.id, title, projectId);
   return c.json(discussion, 201);
 });
 
@@ -37,17 +38,26 @@ discussions.put('/:id', async (c) => {
   const discussionId = c.req.param('id');
   const body = await c.req.json().catch(() => ({}));
   const title = String(body.title || '').trim();
+  const projectId = body.project_id !== undefined ? (body.project_id ? String(body.project_id) : null) : undefined;
 
   if (!title) {
     return c.json({ error: 'Judul diskusi wajib diisi' }, 400);
   }
 
-  const success = await updateDiscussionTitle(c.env.DB, discussionId, user.id, title);
-  if (!success) {
+  // Get current discussion first to keep its current project_id if not provided
+  const current = await getDiscussionById(c.env.DB, discussionId, user.id);
+  if (!current) {
     return c.json({ error: 'Diskusi tidak ditemukan atau akses ditolak' }, 404);
   }
+  
+  const finalProjectId = projectId !== undefined ? projectId : current.project_id;
 
-  return c.json({ success: true, id: discussionId, title });
+  const success = await updateDiscussion(c.env.DB, discussionId, user.id, title, finalProjectId);
+  if (!success) {
+    return c.json({ error: 'Gagal update diskusi' }, 500);
+  }
+
+  return c.json({ success: true, id: discussionId, title, project_id: finalProjectId });
 });
 
 discussions.delete('/:id', async (c) => {

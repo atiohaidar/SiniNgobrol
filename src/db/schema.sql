@@ -16,14 +16,28 @@ CREATE TABLE IF NOT EXISTS sessions (
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
+-- Projects table
+CREATE TABLE IF NOT EXISTS projects (
+    id TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL,
+    name TEXT NOT NULL,
+    created_at TEXT DEFAULT (datetime('now')),
+    updated_at TEXT DEFAULT (datetime('now')),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
 -- Discussions
 CREATE TABLE IF NOT EXISTS discussions (
     id TEXT PRIMARY KEY,
     user_id TEXT NOT NULL,
+    project_id TEXT,
     title TEXT NOT NULL,
     created_at TEXT DEFAULT (datetime('now')),
     updated_at TEXT DEFAULT (datetime('now')),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    ide_final_content TEXT DEFAULT NULL,
+    ide_final_updated_at TEXT DEFAULT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
 );
 
 -- Messages (questions, answers, ideas)
@@ -34,6 +48,8 @@ CREATE TABLE IF NOT EXISTS messages (
     content TEXT NOT NULL,
     reply_to_id TEXT,
     created_at TEXT DEFAULT (datetime('now')),
+    updated_at TEXT,
+    is_edited BOOLEAN DEFAULT 0,
     FOREIGN KEY (discussion_id) REFERENCES discussions(id) ON DELETE CASCADE,
     FOREIGN KEY (reply_to_id) REFERENCES messages(id) ON DELETE SET NULL
 );

@@ -373,3 +373,26 @@ body {
   border-bottom: 1px solid var(--win98-highlight);
   margin: 3px 2px;
 }
+
+/* Project Folders in Sidebar */
+.project-folder {
+  margin-bottom: 4px;
+}
+
+.project-folder-header {
+  padding: 4px 6px;
+  cursor: pointer;
+  user-select: none;
+  background-color: transparent;
+}
+
+.project-folder-header:hover {
+  background-color: var(--win98-light);
+}
+
+.project-folder-content {
+  border-left: 1px dotted #808080;
+  margin-left: 14px;
+  padding-left: 4px;
+  margin-top: 2px;
+}

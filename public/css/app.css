@@ -474,5 +474,326 @@
     height: auto;
     align-self: stretch;
   }
+
+  /* ================================================
+     IDE FINAL — Mobile Overhaul
+     ================================================ */
+
+  /* Header: stack title and timestamp vertically */
+  .ide-final-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 4px 6px;
+  }
+
+  .ide-final-header-title {
+    font-size: 12px;
+  }
+
+  .ide-final-last-saved {
+    font-size: 10px;
+  }
+
+  /* Toolbar: bigger touch targets, two rows */
+  .ide-final-toolbar {
+    flex-wrap: wrap;
+    gap: 3px;
+    padding: 3px;
+  }
+
+  .ide-final-toolbar .win98-btn {
+    font-size: 11px;
+    padding: 5px 8px;
+    min-height: 28px;
+  }
+
+  /* Back button stays full, others can shrink */
+  #ide-final-btn-back {
+    order: -1;
+  }
+
+  /* Content: stack vertically on mobile */
+  .ide-final-content {
+    flex-direction: column !important;
+  }
+
+  /* When stacked vertically, use border-bottom instead of border-right */
+  .ide-final-editor-pane {
+    border-right: none !important;
+    border-bottom: 2px solid var(--win98-shadow);
+  }
+
+  .ide-final-editor-pane,
+  .ide-final-preview-pane {
+    min-height: 0;
+    flex: 1;
+  }
+
+  /* Hide pane labels on mobile to save vertical space */
+  .ide-final-pane-label {
+    padding: 1px 6px;
+    font-size: 10px;
+  }
+
+  /* Textarea: slightly bigger font and padding for thumb typing */
+  .ide-final-textarea {
+    font-size: 14px;
+    padding: 10px 10px;
+    line-height: 1.5;
+  }
+
+  /* Preview: tighter padding */
+  .ide-final-preview-content {
+    padding: 10px 12px;
+  }
+
+  .ide-final-preview-content h1 {
+    font-size: 18px;
+  }
+
+  .ide-final-preview-content h2 {
+    font-size: 15px;
+  }
+
+  .ide-final-preview-content h3 {
+    font-size: 13px;
+  }
 }
 
+/* ============================================
+   IDE FINAL — Split View Editor + Preview
+   ============================================ */
+
+.ide-final-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--win98-bg);
+  overflow: hidden;
+}
+
+/* Header */
+.ide-final-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  background-color: var(--win98-bg);
+  border-bottom: 1px solid var(--win98-shadow);
+}
+
+.ide-final-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ide-final-header-title {
+  font-weight: bold;
+  font-size: 13px;
+  color: #0F5132;
+}
+
+.ide-final-dirty {
+  color: #CC0000;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1;
+  animation: ide-dirty-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes ide-dirty-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.ide-final-last-saved {
+  font-size: 11px;
+  color: #808080;
+}
+
+/* Toolbar */
+.ide-final-toolbar {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--win98-bg);
+  border-bottom: 1px solid var(--win98-shadow);
+  flex-wrap: wrap;
+}
+
+/* Content area: Split view */
+.ide-final-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  gap: 0;
+}
+
+.ide-final-editor-pane,
+.ide-final-preview-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.ide-final-editor-pane {
+  border-right: 2px solid var(--win98-shadow);
+}
+
+/* Pane Label */
+.ide-final-pane-label {
+  padding: 2px 8px;
+  background-color: #E8E8E8;
+  border-bottom: 1px solid var(--win98-shadow);
+  font-size: 11px;
+  font-weight: bold;
+  color: #666666;
+  letter-spacing: 1px;
+}
+
+/* Editor textarea — Notepad style */
+.ide-final-textarea {
+  flex: 1;
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  padding: 12px 14px;
+  font-family: 'Courier New', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1A1A1A;
+  background-color: #FFFFFF;
+  box-shadow:
+    inset 1px 1px 0 var(--win98-shadow),
+    inset -1px -1px 0 var(--win98-highlight),
+    inset 2px 2px 0 var(--win98-dark),
+    inset -2px -2px 0 var(--win98-light);
+  overflow-y: auto;
+  tab-size: 2;
+  user-select: text;
+}
+
+.ide-final-textarea::placeholder {
+  color: #B0B0B0;
+  font-style: italic;
+}
+
+.ide-final-textarea:focus {
+  background-color: #FFFFF8;
+}
+
+/* Preview content area */
+.ide-final-preview-content {
+  flex: 1;
+  padding: 14px 18px;
+  overflow-y: auto;
+  background-color: #FFFFFF;
+  box-shadow:
+    inset 1px 1px 0 var(--win98-shadow),
+    inset -1px -1px 0 var(--win98-highlight),
+    inset 2px 2px 0 var(--win98-dark),
+    inset -2px -2px 0 var(--win98-light);
+  user-select: text;
+}
+
+/* Markdown preview rendered styles */
+.ide-final-preview-content h1 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #0F5132;
+  border-bottom: 2px solid #0F5132;
+  padding-bottom: 4px;
+  margin: 0 0 12px 0;
+}
+
+.ide-final-preview-content h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1A1A1A;
+  border-bottom: 1px solid #C0C0C0;
+  padding-bottom: 3px;
+  margin: 16px 0 8px 0;
+}
+
+.ide-final-preview-content h3 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #333333;
+  margin: 12px 0 6px 0;
+}
+
+.ide-final-preview-content p {
+  margin: 6px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #1A1A1A;
+}
+
+.ide-final-preview-content ul,
+.ide-final-preview-content ol {
+  padding-left: 20px;
+  margin: 6px 0;
+}
+
+.ide-final-preview-content li {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 2px 0;
+}
+
+.ide-final-preview-content strong {
+  font-weight: 700;
+}
+
+.ide-final-preview-content em {
+  font-style: italic;
+}
+
+.ide-final-preview-content hr {
+  border: none;
+  border-top: 1px solid #C0C0C0;
+  margin: 12px 0;
+}
+
+.ide-blockquote {
+  border-left: 3px solid #0F5132;
+  background-color: #F0F8F0;
+  padding: 6px 10px;
+  margin: 6px 0;
+  font-size: 13px;
+  color: #333333;
+}
+
+.ide-link {
+  color: #0000CC;
+  text-decoration: underline;
+}
+
+.ide-link:hover {
+  color: #CC0000;
+}
+
+.ide-code-block {
+  background-color: #2D2D2D;
+  color: #E0E0E0;
+  padding: 10px 12px;
+  margin: 8px 0;
+  font-family: 'Courier New', 'Consolas', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-x: auto;
+  border: 1px solid #808080;
+}
+
+.ide-inline-code {
+  background-color: #F0F0F0;
+  padding: 1px 4px;
+  font-family: 'Courier New', 'Consolas', monospace;
+  font-size: 12px;
+  border: 1px solid #C0C0C0;
+}
