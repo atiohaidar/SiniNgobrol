@@ -32,7 +32,7 @@
   <!-- Icon placeholder -->
   <rect x="7" y="7" width="14" height="14" fill="#C0C0C0" rx="0"/>
   <text x="10" y="17" fill="#000080" font-size="8" font-weight="bold">SN</text>
-  <text x="26" y="18" fill="#FFFFFF" font-weight="bold" font-size="12">SiniNgobrol</text>
+  <text x="26" y="18" fill="#FFFFFF" font-weight="bold" font-size="12">BahasIde</text>
 
   <!-- Win98 title bar buttons -->
   <!-- Minimize -->
@@ -438,6 +438,6 @@
   <line x1="664" y1="728" x2="664" y2="742" stroke="#808080" stroke-width="1"/>
   <line x1="952" y1="728" x2="952" y2="742" stroke="#FFFFFF" stroke-width="1"/>
   <line x1="664" y1="742" x2="952" y2="742" stroke="#FFFFFF" stroke-width="1"/>
-  <text x="668" y="740" fill="#000000" font-size="10">SiniNgobrol v1.0 | Mode: Jawab</text>
+  <text x="668" y="740" fill="#000000" font-size="10">BahasIde v1.0 | Mode: Jawab</text>
 
 </svg>

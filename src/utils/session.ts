@@ -3,7 +3,7 @@ import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { Bindings, Session, User } from '../types';
 import { generateId } from './crypto';
 
-const COOKIE_NAME = 'siningobrol_session';
+const COOKIE_NAME = 'bahaside_session';
 const SESSION_DURATION_DAYS = 30;
 
 export async function createSession<E extends { Bindings: Bindings }>(

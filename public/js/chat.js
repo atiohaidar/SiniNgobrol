@@ -205,7 +205,7 @@ export class ChatManager {
           e.stopPropagation();
           const refId = deleteRefSpan.getAttribute('data-ref-id');
           const confirmDelete = window.showConfirm
-            ? await window.showConfirm('Apakah Anda yakin ingin menghapus referensi link ini?', 'SiniNgobrol - Hapus Referensi', 'icon-trash')
+            ? await window.showConfirm('Apakah Anda yakin ingin menghapus referensi link ini?', 'BahasIde - Hapus Referensi', 'icon-trash')
             : confirm('Hapus referensi ini?');
           if (!confirmDelete) return;
 
@@ -295,7 +295,7 @@ export class ChatManager {
       if (this.chatContainerEl) {
         this.chatContainerEl.innerHTML = `
           <div style="margin: auto; text-align: center; color: #808080;">
-            <h3>SiniNgobrol</h3>
+            <h3>BahasIde</h3>
             <p>Pilih atau buat diskusi baru untuk mulai brainstorming.</p>
           </div>
         `;
@@ -364,7 +364,7 @@ export class ChatManager {
     const textSnippet = msg ? msg.content.substring(0, 30) : '';
 
     const confirmDel = window.showConfirm
-      ? await window.showConfirm(`Apakah Anda yakin ingin menghapus pesan: <b>"${escapeHtml(textSnippet)}..."</b>?`, 'SiniNgobrol - Hapus Pesan', 'icon-trash')
+      ? await window.showConfirm(`Apakah Anda yakin ingin menghapus pesan: <b>"${escapeHtml(textSnippet)}..."</b>?`, 'BahasIde - Hapus Pesan', 'icon-trash')
       : confirm('Hapus pesan ini?');
 
     if (!confirmDel) return;

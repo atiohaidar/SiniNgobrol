@@ -158,7 +158,7 @@ export class SidebarManager {
     const current = this.discussions.find((d) => d.id === this.activeDiscussionId);
     const titleText = current ? current.title : '';
     const confirmDelete = window.showConfirm
-      ? await window.showConfirm(`Apakah Anda yakin ingin menghapus diskusi <b>"${titleText}"</b>?`, 'SiniNgobrol - Hapus Diskusi', 'icon-trash')
+      ? await window.showConfirm(`Apakah Anda yakin ingin menghapus diskusi <b>"${titleText}"</b>?`, 'BahasIde - Hapus Diskusi', 'icon-trash')
       : confirm(`Apakah Anda yakin ingin menghapus diskusi "${titleText}"?`);
     
     if (!confirmDelete) return;

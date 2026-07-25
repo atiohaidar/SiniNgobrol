@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "siningobrol",
+  "name": "bahaside",
   "main": "src/index.ts",
   "compatibility_date": "2026-02-01",
   "assets": {
@@ -10,8 +10,8 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "siningobrol-db",
-      "database_id": "local-siningobrol-db-id"
+      "database_name": "bahaside-db",
+      "database_id": "local-bahaside-db-id"
     }
   ]
 }

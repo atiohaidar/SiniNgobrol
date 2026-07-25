@@ -1,12 +1,12 @@
 {
-  "name": "siningobrol",
+  "name": "bahaside",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "db:init": "wrangler d1 execute siningobrol-db --local --file=./src/db/schema.sql"
+    "db:init": "wrangler d1 execute bahaside-db --local --file=./src/db/schema.sql"
   },
   "dependencies": {
     "hono": "^4.7.0"

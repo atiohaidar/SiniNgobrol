@@ -1,4 +1,4 @@
-// SiniNgobrol API Client Helper
+// BahasIde API Client Helper
 
 export async function request(endpoint, method = 'GET', data = null) {
   const options = {
@@ -15,7 +15,8 @@ export async function request(endpoint, method = 'GET', data = null) {
   const response = await fetch(endpoint, options);
 
   if (response.status === 401) {
-    const isAuthPage = window.location.pathname.includes('login.html') || window.location.pathname.includes('register.html');
+    const path = window.location.pathname;
+    const isAuthPage = path.includes('login') || path.includes('register');
     if (!isAuthPage) {
       window.location.href = '/login.html';
     }

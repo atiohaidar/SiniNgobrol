@@ -16,6 +16,6 @@ app.route('/api', references);
 app.route('/api/discussions', exportRoute);
 
 // Fallback for spa routing / static asset handling
-app.get('/api/health', (c) => c.json({ status: 'ok', app: 'SiniNgobrol' }));
+app.get('/api/health', (c) => c.json({ status: 'ok', app: 'BahasIde' }));
 
 export default app;

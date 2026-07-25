@@ -1,4 +1,4 @@
-// SiniNgobrol Custom Win98 Context Menu Manager
+// BahasIde Custom Win98 Context Menu Manager
 
 export class ContextMenuManager {
   constructor(sidebarManager, chatManager) {

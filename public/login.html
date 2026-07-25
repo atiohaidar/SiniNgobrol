@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SiniNgobrol - Login</title>
+  <title>BahasIde - Login</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Pixelify+Sans:wght@500;600;700&display=swap" rel="stylesheet">
@@ -22,11 +22,11 @@
   <div class="win98-window" style="width: 340px;">
     <div class="win98-titlebar">
       <div class="win98-titlebar-text">
-        <span style="background:#C0C0C0; color:#000080; padding:0 3px; font-weight:bold; font-size:12px;">SN</span>
-        <span>SiniNgobrol - Masuk Sistem</span>
+        <span style="background:#C0C0C0; color:#000080; padding:0 3px; font-weight:bold; font-size:12px;">BI</span>
+        <span>BahasIde - Masuk Sistem</span>
       </div>
       <div class="win98-titlebar-controls">
-        <button class="win98-btn-titlebar">?</button>
+        <button class="win98-btn-titlebar" id="btn-help-login">?</button>
       </div>
     </div>
 
@@ -60,10 +60,15 @@
     </form>
 
     <div class="win98-statusbar">
-      <div class="win98-status-segment" style="flex: 1;">SiniNgobrol v1.0 — Socrates Brainstorming</div>
+      <div class="win98-status-segment" style="flex: 1;">BahasIde v1.0 — Socrates Brainstorming</div>
     </div>
   </div>
 
   <script type="module" src="/js/auth.js"></script>
+  <script>
+    document.getElementById('btn-help-login')?.addEventListener('click', () => {
+      alert('BahasIde v1.0 — Brainstorming metode Socrates.\n\nMasukkan username & password untuk mengakses diskusi kamu.');
+    });
+  </script>
 </body>
 </html>

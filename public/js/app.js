@@ -3,7 +3,7 @@ import { SidebarManager } from './sidebar.js';
 import { ChatManager } from './chat.js';
 import { ContextMenuManager } from './contextmenu.js';
 
-export function showConfirm(message, title = 'SiniNgobrol - Konfirmasi', iconId = 'icon-warning') {
+export function showConfirm(message, title = 'BahasIde - Konfirmasi', iconId = 'icon-warning') {
   return new Promise((resolve) => {
     const modal = document.getElementById('modal-confirm');
     const titleEl = document.getElementById('modal-confirm-title');
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     if (statusModeEl) {
-      statusModeEl.textContent = `SiniNgobrol v1.0 | Mode: ${stats.mode.toUpperCase()}`;
+      statusModeEl.textContent = `BahasIde v1.0 | Mode: ${stats.mode.toUpperCase()}`;
     }
   }
 
@@ -132,8 +132,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const logoutBtnEl = document.getElementById('btn-logout');
   const triggerLogout = async () => {
     const confirmed = await showConfirm(
-      'Apakah Anda yakin ingin <b>Logout / Keluar dari Akun</b> SiniNgobrol?',
-      'SiniNgobrol - Konfirmasi Logout Akun',
+      'Apakah Anda yakin ingin <b>Logout / Keluar dari Akun</b> BahasIde?',
+      'BahasIde - Konfirmasi Logout Akun',
       'icon-logout'
     );
     if (confirmed) {
@@ -168,7 +168,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       const alertMsg = document.getElementById('modal-alert-msg');
       if (alertModal && alertMsg) {
         alertMsg.innerHTML = `
-          <b>SiniNgobrol v1.0</b> — Brainstorming metode Socrates.<br><br>
+          <b>BahasIde v1.0</b> — Brainstorming metode Socrates.<br><br>
           • Mengumpulkan pertanyaan terlebih dahulu.<br>
           • Klik pertanyaan untuk menjawab (Reply).<br>
           • Pesan tanpa reply di mode Jawab otomatis menjadi Ide.<br>
